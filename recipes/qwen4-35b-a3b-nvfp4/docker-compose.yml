@@ -1,0 +1,52 @@
+services:
+  qwen4:
+    image: lmsysorg/sglang:qwen4-arm64
+    container_name: qwen4-sglang
+    restart: unless-stopped
+    init: true            # without this a wedged container becomes an unkillable zombie
+    ipc: host
+    shm_size: 16g
+    ports:
+      - "127.0.0.1:30000:30000"   # loopback only; put your own proxy or tunnel in front
+    gpus: all
+    volumes:
+      - ${MODELS_DIR:-/models}:/models:ro
+      - ${SGLANG_CACHE_DIR:-./sglang-cache}:/root/.cache/sglang   # keeps the sm_121a kernel cache
+    command:
+      - python3
+      - -m
+      - sglang.launch_server
+      - --model-path
+      - /models/Qwen4-35B-A3B-NVFP4
+      - --trust-remote-code
+      - --tp-size
+      - "1"
+      - --mem-fraction-static
+      - "0.85"          # 0.6 leaves no KV cache on GB10 -> exit 137
+      - --context-length
+      - "65536"         # Hermes Agent requires >= 64k
+      - --max-running-requests
+      - "64"
+      - --speculative-algorithm
+      - DFLASH
+      - --speculative-draft-model-path
+      - /models/Qwen4-35B-A3B-Dflash2
+      - --speculative-dflash-block-size
+      - "8"
+      - --speculative-draft-kv-cache-dtype
+      - bf16
+      - --speculative-use-block-verification
+      - --reasoning-parser
+      - qwen4
+      - --tool-call-parser
+      - qwen4
+      - --host
+      - 0.0.0.0
+      - --port
+      - "30000"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:30000/v1/models >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 1200s   # cold start compiles CUDA graphs for sm_121a
