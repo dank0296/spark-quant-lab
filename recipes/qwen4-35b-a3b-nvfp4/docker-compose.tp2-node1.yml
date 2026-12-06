@@ -1,0 +1,49 @@
+services:
+  # RANK 1 of the TP=2 pair. Runs on Spark #2, connects back to the head node on Spark #1
+  # over the ConnectX-7 link (10.100.88.1). No HTTP port: only the head node serves.
+  qwen4-tp2:
+    image: lmsysorg/sglang:qwen4-arm64
+    container_name: qwen4-tp2-node1
+    restart: "no"
+    init: true
+    ipc: host
+    shm_size: 16g
+    network_mode: host
+    gpus: all
+    volumes:
+      - ${MODELS_DIR:-/models}:/models:ro
+      - ${SGLANG_CACHE_DIR:-./sglang-cache}:/root/.cache/sglang
+    command:
+      - python3
+      - -m
+      - sglang.launch_server
+      - --model-path
+      - /models/Qwen4-35B-A3B-NVFP4
+      - --trust-remote-code
+      - --tp-size
+      - "2"
+      - --dist-init-addr
+      - "10.100.88.1:29501"
+      - --nnodes
+      - "2"
+      - --node-rank
+      - "1"
+      - --mem-fraction-static
+      - "0.85"
+      - --context-length
+      - "65536"
+      - --max-running-requests
+      - "64"
+      - --speculative-algorithm
+      - DFLASH
+      - --speculative-draft-model-path
+      - /models/Qwen4-35B-A3B-Dflash2
+      - --speculative-dflash-block-size
+      - "8"
+      - --speculative-draft-kv-cache-dtype
+      - bf16
+      - --speculative-use-block-verification
+      - --reasoning-parser
+      - qwen4
+      - --tool-call-parser
+      - qwen4

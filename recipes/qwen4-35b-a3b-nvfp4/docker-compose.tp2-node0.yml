@@ -1,0 +1,59 @@
+services:
+  # TP=2 across the two Sparks. RANK 1 runs on Spark #2 and points back at Spark #1's
+  # head node over the ConnectX-7 link. Both boxes mount the same model paths.
+  qwen4-tp2:
+    image: lmsysorg/sglang:qwen4-arm64
+    container_name: qwen4-tp2-node0
+    restart: "no"
+    init: true
+    ipc: host
+    shm_size: 16g
+    network_mode: host          # SGLang needs free NCCL ports between the two ranks
+    gpus: all
+    volumes:
+      - ${MODELS_DIR:-/models}:/models:ro
+      - ${SGLANG_CACHE_DIR:-./sglang-cache}:/root/.cache/sglang
+    command:
+      - python3
+      - -m
+      - sglang.launch_server
+      - --model-path
+      - /models/Qwen4-35B-A3B-NVFP4
+      - --trust-remote-code
+      - --tp-size
+      - "2"
+      - --dist-init-addr
+      - "10.100.88.1:29501"     # Spark #1 CX-7 IP (head node)
+      - --nnodes
+      - "2"
+      - --node-rank
+      - "0"
+      - --mem-fraction-static
+      - "0.85"
+      - --context-length
+      - "65536"
+      - --max-running-requests
+      - "64"
+      - --speculative-algorithm
+      - DFLASH
+      - --speculative-draft-model-path
+      - /models/Qwen4-35B-A3B-Dflash2
+      - --speculative-dflash-block-size
+      - "8"
+      - --speculative-draft-kv-cache-dtype
+      - bf16
+      - --speculative-use-block-verification
+      - --reasoning-parser
+      - qwen4
+      - --tool-call-parser
+      - qwen4
+      - --host
+      - 127.0.0.1
+      - --port
+      - "30001"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:30001/v1/models >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 1800s
