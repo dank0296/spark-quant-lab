@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="380" viewBox="0 0 720 380" font-family="ui-sans-serif,system-ui,sans-serif">
+<rect width="720" height="380" fill="#0b0f14"/>
+<text x="70" y="30" fill="#e6edf3" font-size="16" font-weight="600">Qwen4-35B-A3B-NVFP4 — decode tok/s on DGX Spark</text>
+<text x="70" y="48" fill="#8b949e" font-size="11">2026-12-06T01:06:42Z · max_tokens 256 · median of 3 runs</text>
+<line x1="70" y1="320" x2="690" y2="320" stroke="#30363d"/>
+<line x1="70" y1="320.0" x2="690" y2="320.0" stroke="#1c2128"/>
+<text x="62" y="324.0" fill="#8b949e" font-size="10" text-anchor="end">0</text>
+<line x1="70" y1="252.5" x2="690" y2="252.5" stroke="#1c2128"/>
+<text x="62" y="256.5" fill="#8b949e" font-size="10" text-anchor="end">60</text>
+<line x1="70" y1="185.0" x2="690" y2="185.0" stroke="#1c2128"/>
+<text x="62" y="189.0" fill="#8b949e" font-size="10" text-anchor="end">120</text>
+<line x1="70" y1="117.5" x2="690" y2="117.5" stroke="#1c2128"/>
+<text x="62" y="121.5" fill="#8b949e" font-size="10" text-anchor="end">180</text>
+<line x1="70" y1="50.0" x2="690" y2="50.0" stroke="#1c2128"/>
+<text x="62" y="54.0" fill="#8b949e" font-size="10" text-anchor="end">240</text>
+<rect x="99.1" y="256.4" width="96.9" height="63.6" rx="4" fill="#2f81f7"/>
+<text x="147.5" y="248.4" fill="#e6edf3" font-size="12" text-anchor="middle">56</text>
+<text x="147.5" y="338" fill="#8b949e" font-size="11" text-anchor="middle">c1</text>
+<rect x="254.1" y="214.9" width="96.9" height="105.1" rx="4" fill="#2f81f7"/>
+<text x="302.5" y="206.9" fill="#e6edf3" font-size="12" text-anchor="middle">93</text>
+<text x="302.5" y="338" fill="#8b949e" font-size="11" text-anchor="middle">c2</text>
+<rect x="409.1" y="160.1" width="96.9" height="159.9" rx="4" fill="#2f81f7"/>
+<text x="457.5" y="152.1" fill="#e6edf3" font-size="12" text-anchor="middle">142</text>
+<text x="457.5" y="338" fill="#8b949e" font-size="11" text-anchor="middle">c4</text>
+<rect x="564.1" y="85.2" width="96.9" height="234.8" rx="4" fill="#2f81f7"/>
+<text x="612.5" y="77.2" fill="#e6edf3" font-size="12" text-anchor="middle">209</text>
+<text x="612.5" y="338" fill="#8b949e" font-size="11" text-anchor="middle">c8</text>
+<text x="70" y="368" fill="#8b949e" font-size="10">aggregate decode tokens/sec across concurrent streams · bench/sweep.py</text>
+</svg>

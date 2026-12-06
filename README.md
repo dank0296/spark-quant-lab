@@ -16,6 +16,8 @@ recipes/qwen4-35b-a3b-nvfp4/    SGLang + NVFP4 + DFLASH2 on 1x GB10 (docker comp
 recipes/                        (more as they're validated)
 results/                        raw JSON output — the source of every table below
 docs/                           model cards, post drafts, notes
+
+![decode throughput by concurrency](results/qwen4-nvfp4-tp1.svg)
 ```
 
 ## Recipes
@@ -26,12 +28,14 @@ docs/                           model cards, post drafts, notes
 
 | concurrency | decode tok/s | per-request tok/s | TTFT (ms) |
 |---|---|---|---|
-| 1 | _pending_ | _pending_ | _pending_ |
-| 2 | _pending_ | _pending_ | _pending_ |
-| 4 | _pending_ | _pending_ | _pending_ |
-| 8 | _pending_ | _pending_ | _pending_ |
+| concurrency | decode tok/s | per-request tok/s | TTFT |
+|---|---|---|---|
+| 1 | 56.5 | 56.3 | 83 ms |
+| 2 | 93.4 | 48.2 | 140 ms |
+| 4 | 142.1 | 37.0 | 161 ms |
+| 8 | 208.7 | 27.3 | 235 ms |
 
-Prefill: _pending_. Resident footprint: ~26 GB of 121 GB unified memory.
+Prefill: **4,053 tok/s** (3582 prompt tokens in 0.884 s). Resident footprint: ~26 GB of 121 GB unified memory.
 
 Why NVFP4 and not BF16: the BF16 checkpoint is 113.6 GB and technically fits in 121 GB, but it
 leaves nothing for KV cache. NVFP4 lands around 26 GB resident with the full 65k context, and

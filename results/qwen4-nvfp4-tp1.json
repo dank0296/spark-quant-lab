@@ -1,0 +1,53 @@
+{
+  "generated_at": "2026-12-06T01:06:42Z",
+  "model": "Qwen4-35B-A3B-NVFP4",
+  "base_url": "http://127.0.0.1:30000",
+  "client_host": "spark-b055",
+  "python": "3.12.3",
+  "max_tokens": 256,
+  "runs_per_level": 3,
+  "levels": [
+    {
+      "concurrency": 1,
+      "runs": 3,
+      "ttft_ms": 83.0,
+      "decode_tps": 56.5,
+      "per_req_tps": 56.3,
+      "wall_s": 4.61,
+      "tokens_per_run": 256
+    },
+    {
+      "concurrency": 2,
+      "runs": 3,
+      "ttft_ms": 140.0,
+      "decode_tps": 93.4,
+      "per_req_tps": 48.2,
+      "wall_s": 5.62,
+      "tokens_per_run": 512
+    },
+    {
+      "concurrency": 4,
+      "runs": 3,
+      "ttft_ms": 160.7,
+      "decode_tps": 142.1,
+      "per_req_tps": 37.0,
+      "wall_s": 7.34,
+      "tokens_per_run": 1024
+    },
+    {
+      "concurrency": 8,
+      "runs": 3,
+      "ttft_ms": 235.0,
+      "decode_tps": 208.7,
+      "per_req_tps": 27.3,
+      "wall_s": 10.1,
+      "tokens_per_run": 2048
+    }
+  ],
+  "prefill": {
+    "prompt_tokens": 3582,
+    "seconds": 0.884,
+    "prefill_tps": 4052.6
+  },
+  "server_metrics": {}
+}

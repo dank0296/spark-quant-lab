@@ -35,4 +35,11 @@ curl -s localhost:30000/v1/models
 
 See `../../results/` for the raw JSON this table came from.
 
-_filled in from the sweep run — see repo README_
+| concurrency | decode tok/s | per-request tok/s | TTFT |
+|---|---|---|---|
+| 1 | 56.5 | 56.3 | 83 ms |
+| 2 | 93.4 | 48.2 | 140 ms |
+| 4 | 142.1 | 37.0 | 161 ms |
+| 8 | 208.7 | 27.3 | 235 ms |
+
+Prefill 4,053 tok/s at 3582 prompt tokens. Raw JSON: `results/qwen4-nvfp4-tp1.json` (repo root).
