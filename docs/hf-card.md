@@ -38,8 +38,6 @@ links below.
 
 | concurrency | decode tok/s | per-request tok/s | TTFT |
 |---|---|---|---|
-| concurrency | decode tok/s | per-request tok/s | TTFT |
-|---|---|---|---|
 | 1 | 56.5 | 56.3 | 83 ms |
 | 2 | 93.4 | 48.2 | 140 ms |
 | 4 | 142.1 | 37.0 | 161 ms |

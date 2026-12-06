@@ -16,9 +16,9 @@ recipes/qwen4-35b-a3b-nvfp4/    SGLang + NVFP4 + DFLASH2 on 1x GB10 (docker comp
 recipes/                        (more as they're validated)
 results/                        raw JSON output — the source of every table below
 docs/                           model cards, post drafts, notes
+```
 
 ![decode throughput by concurrency](results/qwen4-nvfp4-tp1.svg)
-```
 
 ## Recipes
 
@@ -27,8 +27,6 @@ docs/                           model cards, post drafts, notes
 56.8B total / 3B active MoE, NVFP4 weights, DFLASH2 speculative draft, 65,536 context.
 
 | concurrency | decode tok/s | per-request tok/s | TTFT (ms) |
-|---|---|---|---|
-| concurrency | decode tok/s | per-request tok/s | TTFT |
 |---|---|---|---|
 | 1 | 56.5 | 56.3 | 83 ms |
 | 2 | 93.4 | 48.2 | 140 ms |
