@@ -1,0 +1,61 @@
+{
+  "model": "zai-org/GLM-5.3-Flash",
+  "params_b": 321.3,
+  "quant": {
+    "method": "exl3",
+    "version": "1.7.0",
+    "bits": 2.66,
+    "head_bits": 6,
+    "vision_bits": 6,
+    "mtp_bits": 4,
+    "flags": "-b 2.6 -hb 6 -mb 4 -hq 2 -ss 8192"
+  },
+  "hardware": {
+    "box": "NVIDIA DGX Spark (GB10)",
+    "unified_memory_gb": 121.7,
+    "device_capability": "sm_121",
+    "torch": "2.14.1+cu130",
+    "exllamav3": "1.7.0"
+  },
+  "artifact": {
+    "size_gb": 104,
+    "shards": 16,
+    "source_gb": 328.4,
+    "conversion_wall_hours": 24.4,
+    "conversion_start_utc": "2026-12-07T18:05:00Z",
+    "conversion_end_utc": "2026-12-09T04:37:00Z"
+  },
+  "load": {
+    "seconds": 60.9,
+    "resident_gb": 114,
+    "free_after_load_gb": 3.46
+  },
+  "benchmarks": [
+    {"context_tokens": 0, "decode_tok_s": 19.3, "note": "short-context decode, 64 tokens"},
+    {"context_tokens": 8222, "ttft_s": 12.4, "prefill_tok_s": 665, "decode_tok_s": 19.0},
+    {"context_tokens": 32882, "ttft_s": 34.0, "prefill_tok_s": 970, "decode_tok_s": 16.2},
+    {"context_tokens": 127019, "ttft_s": 168.9, "prefill_tok_s": 752, "decode_tok_s": 17.2, "kv_gb": 0.32},
+    {"context_tokens": 260868, "ttft_s": 361.0, "prefill_tok_s": 723, "decode_tok_s": 15.3, "kv_reservation_gb": 0.72}
+  ],
+  "openai_endpoint": {
+    "port": "127.0.0.1:8200",
+    "model_id": "glm-5.3-flash-exl3-2.66bpw",
+    "measured_tok_s": 19.7,
+    "note": "thin FastAPI shim over the exllamav3 Generator; chat template from chat_template.jinja with jinja2 loopcontrols extension"
+  },
+  "architecture": {
+    "layers": 45,
+    "linear_attention_layers": 34,
+    "mla_full_attention_layers": 11,
+    "kv_lora_rank": 512,
+    "qk_rope_head_dim": 0,
+    "experts": 288,
+    "active_experts": 8,
+    "max_position_embeddings": 262144
+  },
+  "notes": [
+    "KV cost measured as free-memory delta across one long prefill, not estimated from GQA arithmetic.",
+    "Full 262k window runs on one box; KV reservation for a 262,144-token cache is ~0.72 GB.",
+    "No eval/KLD against FP8 was run; quality claims are smoke-test only."
+  ]
+}

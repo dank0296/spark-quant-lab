@@ -13,7 +13,7 @@ the result file tells you what to change.
 ```
 bench/sweep.py                  stdlib-only sweep: TTFT, decode tok/s at c1/c2/c4/c8, prefill
 recipes/qwen4-35b-a3b-nvfp4/    SGLang + NVFP4 + DFLASH2 on 1x GB10 (docker compose)
-recipes/                        (more as they're validated)
+recipes/glm53-flash-2.66bpw-onebox/  GLM-5.3-Flash 321B at 2.66 bpw EXL3 on 1x GB10, full 262k
 results/                        raw JSON output — the source of every table below
 docs/                           model cards, post drafts, notes
 ```
@@ -21,6 +21,23 @@ docs/                           model cards, post drafts, notes
 ![decode throughput by concurrency](results/qwen4-nvfp4-tp1.svg)
 
 ## Recipes
+
+### GLM-5.3-Flash · 2.66 bpw EXL3 · 1× DGX Spark · 262,144 context
+
+321.3B-param hybrid MoE converted from the 328 GB FP8 source. 104 GB of weights, 16 shards,
+~114 GB resident of 121.7 GB. **The full 262,144-token window runs on one box** — KV for 127k
+tokens measured at 0.32 GB because 34 of 45 layers are linear attention.
+
+| context | TTFT | prefill | decode |
+|---|---|---|---|
+| short | — | — | 19.3 tok/s |
+| 8.2k | 12.4 s | 665 tok/s | 19.0 tok/s |
+| 32.9k | 34.0 s | 970 tok/s | 16.2 tok/s |
+| 127k | 168.9 s | 752 tok/s | 17.2 tok/s |
+| 261k | 361.0 s | 723 tok/s | 15.3 tok/s |
+
+Conversion: 24.4 h on one GB10, `-b 2.6 -hb 6 -mb 4 -hq 2 -ss 8192`. Open question: no eval
+against FP8 yet — quality evidence is smoke tests only. See the recipe README.
 
 ### Qwen4-35B-A3B · NVFP4 · 1× DGX Spark
 
