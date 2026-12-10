@@ -1,7 +1,7 @@
 # GLM-5.3-Flash · 2.66 bpw EXL3 · one DGX Spark
 
 321.3B-param hybrid MoE (288 experts, 8 active) converted from the 328 GB FP8 source to EXL3 at
-2.66 bpw and served on a **single** GB10 with the **full 262,144-token context**.
+2.66 bpw and served on a **single** GB10, tested to a **262,144-token context** (the config allows 1,048,576 — we have only run 262k).
 
 - **Weights:** 104 GB, 16 shards, ~114 GB resident of 121.7 GB unified
 - **Load:** ~60 s

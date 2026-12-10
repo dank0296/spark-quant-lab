@@ -25,7 +25,7 @@ docs/                           model cards, post drafts, notes
 ### GLM-5.3-Flash · 2.66 bpw EXL3 · 1× DGX Spark · 262,144 context
 
 321.3B-param hybrid MoE converted from the 328 GB FP8 source. 104 GB of weights, 16 shards,
-~114 GB resident of 121.7 GB. **The full 262,144-token window runs on one box** — KV for 127k
+~114 GB resident of 121.7 GB. **262,144 tokens prefilled on one box** (model config allows 1,048,576; untested above 262k) — KV for 127k
 tokens measured at 0.32 GB because 34 of 45 layers are linear attention.
 
 | context | TTFT | prefill | decode |
