@@ -7,7 +7,7 @@
 <img src="docs/glm53-onebox-infographic.png" alt="GLM-5.3-Flash 321B at 2.66 bpw on one DGX Spark" width="100%">
 
 <p align="center">
-  <sub>by <a href="https://x.com/dank0296">Daniel Kero · Dank AI</a></sub>
+  <sub>by <a href="https://x.com/dank0296">Dank AI</a></sub>
   <br><br>
   <a href="https://github.com/sponsors/dank0296" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/Sponsor%20on%20GitHub-181717?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor on GitHub" height="28"></a>
   <a href="https://x.com/dank0296" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/Follow%20on%20X-000000?style=for-the-badge&logo=x&logoColor=white" alt="Follow on X" height="28"></a>
