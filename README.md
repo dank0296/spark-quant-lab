@@ -1,62 +1,111 @@
-# spark-quant-lab
+<h1 align="center">Dank AI — DGX Spark LLM Recipes</h1>
 
-Measured recipes for running quantized open-weight models on **NVIDIA DGX Spark (GB10)** —
-one box and two boxes — with the exact commands, the exact flags, and the numbers that came
-out of them. No vendor slides, no "up to" figures.
+<p align="center">
+  <strong>Measured builds on NVIDIA DGX Spark (GB10) — one box and two</strong>
+</p>
 
-The point of this repo is reproducibility: every number here was produced by `bench/sweep.py`
-against a live server, on the hardware named in the result file. If you get different numbers,
-the result file tells you what to change.
+<img src="docs/glm53-onebox-infographic.png" alt="GLM-5.3-Flash 321B at 2.66 bpw on one DGX Spark" width="100%">
 
-## What's here
+<p align="center">
+  <sub>by <a href="https://x.com/dank0296">Daniel Kero · Dank AI</a></sub>
+  <br><br>
+  <a href="https://github.com/sponsors/dank0296" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/Sponsor%20on%20GitHub-181717?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor on GitHub" height="28"></a>
+  <a href="https://x.com/dank0296" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/Follow%20on%20X-000000?style=for-the-badge&logo=x&logoColor=white" alt="Follow on X" height="28"></a>
+  <a href="https://huggingface.co/dank02" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/Weights%20on%20Hugging%20Face-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black" alt="Weights on Hugging Face" height="28"></a>
+</p>
 
-```
-bench/sweep.py                  stdlib-only sweep: TTFT, decode tok/s at c1/c2/c4/c8, prefill
-recipes/qwen4-35b-a3b-nvfp4/    SGLang + NVFP4 + DFLASH2 on 1x GB10 (docker compose)
-recipes/glm53-flash-2.66bpw-onebox/  GLM-5.3-Flash 321B at 2.66 bpw EXL3 on 1x GB10, full 262k
-results/                        raw JSON output — the source of every table below
-docs/                           model cards, post drafts, notes
-```
+Quantized open-weight models served on **one or two NVIDIA DGX Spark** boxes — the exact flags,
+the exact commands, and the numbers that came out of them. Every figure below is read from a JSON
+file in [`results/`](results/), produced by [`bench/sweep.py`](bench/sweep.py) against a live
+server. No vendor slides, no "up to".
 
-![decode throughput by concurrency](results/qwen4-nvfp4-tp1.svg)
+If you get different numbers, the result file tells you what to change.
 
-## Recipes
+---
 
-### GLM-5.3-Flash · 2.66 bpw EXL3 · 1× DGX Spark · 262,144 context
+## Our builds
 
-321.3B-param hybrid MoE converted from the 328 GB FP8 source. 104 GB of weights, 16 shards,
-~114 GB resident of 121.7 GB. **262,144 tokens prefilled on one box** (model config allows 1,048,576; untested above 262k) — KV for 127k
-tokens measured at 0.32 GB because 34 of 45 layers are linear attention.
+| build | model | quant | box | engine | context | decode | prefill | artifact |
+|---|---|---|---:|---|---|---:|---:|---|
+| [`glm53-flash-2.66bpw-onebox`](recipes/glm53-flash-2.66bpw-onebox/) | GLM-5.3-Flash 321.3B (288 experts / 8 active) | EXL3 **2.66 bpw** (`mul1`) | 1× GB10 | ExLlamaV3 1.7.0 → TensorFold | 262,144 tested | 15.3–19.3 tok/s (EXL3)<br>**21.0–21.6** (TensorFold) | 665–970 tok/s (EXL3)<br>**1,171–1,262** (TensorFold) | 104 GB · 16 shards · 24.4 h convert |
+| [`qwen4-35b-a3b-nvfp4`](recipes/qwen4-35b-a3b-nvfp4/) | Qwen4-35B-A3B 56.8B (3B active) | NVFP4 + DFLASH2 draft | 1× GB10 | SGLang | 65,536 | 56.5 → **208.7** tok/s at c1→c8 | 4,053 tok/s | 44 GB weights · ~26 GB resident |
+| [`docs/comparison-sage-exl3.md`](docs/comparison-sage-exl3.md) | Qwen4-35B-A3B | NVFP4 vs SAGE-EXL3 4.65 bpw | 1× GB10 | SGLang vs TabbyAPI | 65k vs 262k | 65.1 vs **77.4** tok/s (same harness) | — | 26 GB vs ~69 GiB resident |
+
+---
+
+## GLM-5.3-Flash · 2.66 bpw EXL3 · 1× DGX Spark · 262,144 context
+
+321.3B-param hybrid MoE converted from the 328 GB FP8 source. **104 GB of weights in 16 shards,
+~114 GB resident of 121.7 GB**, loaded in ~60 s.
 
 | context | TTFT | prefill | decode |
-|---|---|---|---|
+|---|---:|---:|---:|
 | short | — | — | 19.3 tok/s |
 | 8.2k | 12.4 s | 665 tok/s | 19.0 tok/s |
 | 32.9k | 34.0 s | 970 tok/s | 16.2 tok/s |
 | 127k | 168.9 s | 752 tok/s | 17.2 tok/s |
 | 261k | 361.0 s | 723 tok/s | 15.3 tok/s |
 
-Conversion: 24.4 h on one GB10, `-b 2.6 -hb 6 -mb 4 -hq 2 -ss 8192`. Open question: no eval
-against FP8 yet — quality evidence is smoke tests only. See the recipe README.
+Conversion: **24.4 h** on one GB10 with `-b 2.6 -hb 6 -mb 4 -hq 2 -ss 8192`
+(`-mae` omitted — per-expert Hessians turn 24 h into ~37 h).
 
-### Qwen4-35B-A3B · NVFP4 · 1× DGX Spark
+### Same weights, swapped engine — TensorFold
 
-56.8B total / 3B active MoE, NVFP4 weights, DFLASH2 speculative draft, 65,536 context.
+We kept our checkpoint and ran it on [TensorFold](https://github.com/ashhart/TensorFold) instead
+of stock ExLlamaV3. Prefill and TTFT improved substantially; decode and concurrency did not.
 
-| concurrency | decode tok/s | per-request tok/s | TTFT (ms) |
-|---|---|---|---|
+| context | ExLlamaV3 TTFT | TensorFold TTFT | ExLlamaV3 prefill | TensorFold prefill |
+|---|---:|---:|---:|---:|
+| 8.2k | 12.4 s | **1.1 s** | 665 | **2,813** |
+| 32.9k | 34.0 s | **19.3 s** | 970 | **1,362** |
+| 127k | 168.9 s | **84.7 s** | 752 | **1,247** |
+| 261k | 361.0 s | **176.0 s** | 723 | **1,212** |
+
+Decode: **21.0–21.6 tok/s, flat** across context (ExLlamaV3 fell 19.0 → 15.3).
+Concurrency: **~16.8 tok/s aggregate at c1, c2 and c4** — flat, so this pack does not parallelise
+on TensorFold. Re-tested at a 32k window to rule out context size; it stayed 16.8.
+
+Two honest caveats, both measured:
+
+- **No drafter.** The upstream checkpoint ships **zero** `layers.45.*` tensors despite declaring
+  `num_nextn_predict_layers: 1`, so there is no MTP head to re-quant. `DRAFTER=none` is mandatory.
+  The one available DFlash2 drafter is CC BY-NC-ND 4.0 — unusable commercially.
+- **Vision needs a re-convert.** The default `vision_bits: 6` strips the unfused image-tower
+  weights TensorFold requires; the loader fails with `PartialVisionTower (247 of 347 tensors)`.
+  `-vb 16` stores the tower unquantized.
+
+---
+
+## Qwen4-35B-A3B · NVFP4 + DFLASH2 · 1× DGX Spark
+
+56.8B total / 3B active, NVFP4 experts with a DFLASH2 speculative draft, 65,536 context,
+**~26 GB resident** of 121 GB.
+
+| concurrency | decode tok/s | per-request | TTFT |
+|---|---:|---:|---:|
 | 1 | 56.5 | 56.3 | 83 ms |
 | 2 | 93.4 | 48.2 | 140 ms |
 | 4 | 142.1 | 37.0 | 161 ms |
-| 8 | 208.7 | 27.3 | 235 ms |
+| 8 | **208.7** | 27.3 | 235 ms |
 
-Prefill: **4,053 tok/s** (3582 prompt tokens in 0.884 s). Resident footprint: ~26 GB of 121 GB unified memory.
+Prefill **4,053 tok/s**. See the [recipe](recipes/qwen4-35b-a3b-nvfp4/) for the compose file and
+the TP=2 node pair.
 
-Why NVFP4 and not BF16: the BF16 checkpoint is 113.6 GB and technically fits in 121 GB, but it
-leaves nothing for KV cache. NVFP4 lands around 26 GB resident with the full 65k context, and
-the model carries a ~41 GB n-gram embedding table that dominates the on-disk size either way.
+### Head-to-head: NVFP4 vs SAGE-EXL3
 
-## Running the sweep yourself
+Same prompts, same request shape, same harness (`bench/cruz_protocol.py`), median of 12 runs:
+
+| stack | all | code | prose | devops | resident |
+|---|---:|---:|---:|---:|---:|
+| NVFP4 + DFLASH2 (ours) | 65.1 | **132.3** | 50.8 | 65.1 | ~26 GB |
+| SAGE-EXL3 4.65 bpw + DFlash2 | **77.4** | 126.2 | **65.0** | **77.4** | 68.8–72.8 GiB |
+
+The trade is memory: their stack keeps a 20.97B-param n-gram table at BF16 in RAM (38.15 GiB),
+which buys context depth and prose/devops speed; ours is 2.7× leaner and wins on code.
+
+---
+
+## Reproduce
 
 ```bash
 # on the Spark, against a locally served model
@@ -67,15 +116,54 @@ python3 bench/sweep.py \
   --out results/qwen4-nvfp4-tp1.json
 ```
 
-It prints a line per concurrency level and writes the full JSON, including the server's own
-speculative-decoding counters when the server exposes `/metrics`.
+It prints one line per concurrency level and writes the full JSON, including the server's own
+speculative-decoding counters when `/metrics` is exposed.
 
 ## Hardware
 
-- DGX Spark (GB10), 121 GB unified memory, 20-core ARM, 200 Gb/s ConnectX-7
-- Software: SGLang, CUDA 13, kernel 7.0.0-1025-nvidia (unless a result says otherwise)
+- NVIDIA DGX Spark (GB10) — 121.7 GB unified memory, 20-core ARM, 200 Gb/s ConnectX-7
+- CUDA 13, kernel 7.0.0-1025-nvidia, aarch64
+- Engines: ExLlamaV3 1.7.0, TensorFold (Zig/CUDA, `sm_121`), SGLang
 
-## Licence
+## Layout
 
-MIT for the code and recipes. Model weights keep their own licences — Qwen4-35B-A3B is
-Apache-2.0; the NVFP4 quant and DFLASH2 draft are linked in the recipe README.
+```
+bench/sweep.py                        stdlib-only sweep: TTFT, decode at c1/c2/c4/c8, prefill
+bench/cruz_protocol.py                3 prompts × 4 repeats, rate = tokens / (last − first)
+recipes/glm53-flash-2.66bpw-onebox/   EXL3 conversion + serving, TensorFold A/B
+recipes/qwen4-35b-a3b-nvfp4/          SGLang + NVFP4 + DFLASH2, compose (TP=1 and TP=2 nodes)
+results/                              raw JSON — the source of every table above
+docs/                                 model cards, post drafts, comparisons
+```
+
+---
+
+## Credits & License
+
+**Our contribution:** the 2.66 bpw EXL3 conversion of GLM-5.3-Flash and its published weights,
+the one-box viability measurements (262k context on 121.7 GB), the ExLlamaV3 ↔ TensorFold A/B,
+the NVFP4 vs SAGE-EXL3 head-to-head, and the bench harness in this repo.
+
+**Standing on other people's work:**
+
+| component | author | license |
+|---|---|---|
+| [TensorFold](https://github.com/ashhart/TensorFold) engine | ashhart | Apache-2.0 |
+| GB10 serving recipe + engine patches used for the TensorFold A/B | [MiaAI-Lab](https://github.com/MiaAI-Lab) ([@MiaAI_lab](https://x.com/MiaAI_lab)) | see their repo |
+| [ExLlamaV3](https://github.com/turboderp-org/exllamav3) | turboderp | MIT |
+| [SGLang](https://github.com/sgl-project/sglang) | LMSYS / SGLang team | Apache-2.0 |
+| GLM-5.3-Flash weights | [zai-org](https://huggingface.co/zai-org/GLM-5.3-Flash) | MIT |
+| Qwen4-35B-A3B base weights | Qwen | Apache-2.0 |
+| Qwen4 NVFP4 + DFLASH2 quants | RadixArk | per their model cards |
+| SAGE-EXL3 recipe (comparison column) | [vcruz305](https://github.com/vcruz305) | see their repo |
+| DFlash2 drafter (not used here) | incoai | **CC BY-NC-ND 4.0** — non-commercial |
+
+**License:** MIT for the code, recipes and scripts in this repository — see [LICENSE](LICENSE).
+Model weights keep their own licenses; quantized artifacts inherit the terms of the model they
+were derived from. Nothing here grants rights to the DFlash2 drafter.
+
+---
+
+<p align="center">
+  <sub>Built and measured on real hardware by <a href="https://x.com/dank0296">Dank AI</a> · <a href="https://dizzbot.com">dizzbot.com</a></sub>
+</p>
