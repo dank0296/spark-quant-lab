@@ -1,7 +1,7 @@
 {
   "build": "glm53-flash-2.66bpw-onebox",
   "version": "v2 (-vb 16, vision tower unquantized)",
-  "measured_utc": "2026-12-12T14:25:00Z",
+  "measured_utc": "2026-12-12T15:30:00Z",
   "hardware": "1x NVIDIA DGX Spark GB10, 121.7 GB unified",
   "engine": "TensorFold (native), DRAFTER=none, KV fp8, CONTEXT=32768",
   "checkpoint": {
@@ -27,7 +27,10 @@
         "temperature": "unset (server default)",
         "accuracy": 0.975,
         "stderr": 0.011,
-        "tokens": {"input": 404818, "output": 20805},
+        "tokens": {
+          "input": 404818,
+          "output": 20805
+        },
         "wall_s": 1338,
         "log": "inspect-logs/2026-12-12T13-54-38-00-00_gsm8k_hSUNX4qwBkGTsX9qrs55Eq.eval"
       },
@@ -35,7 +38,10 @@
         "temperature": 0.0,
         "accuracy": 0.98,
         "stderr": 0.01,
-        "tokens": {"input": 404818, "output": 21275},
+        "tokens": {
+          "input": 404818,
+          "output": 21275
+        },
         "wall_s": 1361,
         "log": "inspect-logs/2026-12-12T13-31-34-00-00_gsm8k_fPPswqTYjUNLhFkspFXY7y.eval"
       }
@@ -46,30 +52,109 @@
       "temperature": "unset (server default)",
       "samples": 200,
       "note": "same harness, earlier shards; delta is +5.5 points, about 2.5 sigma at n=200"
+    },
+    "humaneval": {
+      "harness": "Inspect AI, task inspect_evals/humaneval, sandbox docker python:3.12-bookworm",
+      "problems": 164,
+      "metric": "pass@1 (verify)",
+      "accuracy": 0.945,
+      "stderr": 0.018,
+      "max_tokens": 1024,
+      "temperature": 0.0,
+      "wall_s": 1700,
+      "tokens": {
+        "input": 27314,
+        "output": 28311
+      },
+      "log": "inspect-logs/2026-12-12T14-33-47-00-00_humaneval_UPnkeDAKK4E9cp4hrbPZs9.eval"
+    },
+    "gsm8k_mtp": {
+      "description": "same 200 items, same harness, on the MTP-graft build",
+      "temperature": "unset (server default)",
+      "accuracy": 0.98,
+      "stderr": 0.01,
+      "tokens": {
+        "input": 404818,
+        "output": 24184
+      },
+      "wall_s": 981,
+      "log": "inspect-logs/2026-12-12T15-06-36-00-00_gsm8k_GVLBqtZ75Af3ja8KMLNnMM.eval",
+      "note": "16m21s vs 22m18s without drafts; accuracy held at the temp-0 figure, so the drafter did not change answers on this sample"
     }
   },
   "decode_256out": {
     "protocol": "4 fixed prompts, max_tokens 256, no stop sequences, streaming, temperature 0",
-    "delivered_tokens": [256, 256, 256, 256],
-    "decode_tok_s_runs": [21.6, 21.65, 21.5, 21.61],
+    "delivered_tokens": [
+      256,
+      256,
+      256,
+      256
+    ],
+    "decode_tok_s_runs": [
+      21.6,
+      21.65,
+      21.5,
+      21.61
+    ],
     "decode_tok_s_median": 21.61,
-    "ttft_s_range": [0.242, 0.274],
-    "prompt_tokens_range": [34, 42],
+    "ttft_s_range": [
+      0.242,
+      0.274
+    ],
+    "prompt_tokens_range": [
+      34,
+      42
+    ],
     "note": "replaces the earlier 21.8 row, which was measured on 63-token completions"
   },
   "drafter": {
-    "configured": "none",
+    "configured": "mtp (graft build)",
     "mtp_head_present": true,
     "evidence": {
       "source_tensors_at_layer45": 1760,
       "pack_tensors_at_layer45": 3508,
       "config_mtp_bits": 4,
-      "eh_proj_stored_as": ["trellis", "suh", "svh", "mul1"]
+      "eh_proj_stored_as": [
+        "trellis",
+        "suh",
+        "svh",
+        "mul1"
+      ]
     },
-    "attempted": "DRAFTER=mtp ./start.sh restart",
-    "result": "FAIL - MissingTensor",
-    "error": "checkpoint has no tensor model.language_model.layers.45.eh_proj.weight",
-    "fix_required": "re-convert with -mb 16 (--mtp_bits: 16 = store unquantized), same class as -vb 16",
+    "failure_without_graft": "error: checkpoint has no tensor model.language_model.layers.45.eh_proj.weight (MissingTensor)",
+    "graft": {
+      "what": "layers.45.eh_proj.weight from the FP8 source, bf16 [4096,8192], 64 MiB, own shard; the four quantized eh_proj.* entries dropped from the index",
+      "build": "GLM-5.3-Flash-EXL3-2.6bpw-vb16-mtp",
+      "index_total_gb": 111.74,
+      "loaded": "drafts: MTP + copies; model 107.39 GiB (was 103.22)"
+    },
+    "decode_with_mtp": {
+      "runs": [
+        30.56,
+        31.38,
+        30.0,
+        32.08
+      ],
+      "median": 31.38,
+      "delivered_tokens": [
+        256,
+        256,
+        256,
+        256
+      ],
+      "gain_vs_no_drafter_pct": 45.2,
+      "content_chunks": [
+        116,
+        105,
+        124,
+        108
+      ]
+    },
+    "cost": {
+      "streams": 1,
+      "note": "PARALLEL=4 fails: needs 1.76 GiB, budget left 0.68 GiB after the graft; the model grows 4.17 GiB"
+    },
+    "why_not_mb16": "storing all 1,760 layer-45 tensors unquantized is ~15.3 GB vs 3.83 GB at 4 bpw, i.e. ~115 GiB total, which leaves no KV room; the 64 MiB overlay is the viable path",
     "correction": "an earlier version of the card and repo claimed the upstream ships zero layers.45.* tensors; that was a key-search error, not a checkpoint fact"
   },
   "bench_superseded": {
@@ -87,7 +172,10 @@
     "method": "rendered PNG, random 6-char nonce + red square + green circle, base64 image_url",
     "nonce_expected": "V5N655",
     "answer": "The text is V5N655, the square is red, and the circle is green.",
-    "extra_probes": ["VISION-OK-42", "K7QW2M"],
+    "extra_probes": [
+      "VISION-OK-42",
+      "K7QW2M"
+    ],
     "prompt_note": "shape-first phrasing can drop the text clause; text-first or text-only reads it reliably"
   },
   "weights_identity": {
@@ -96,5 +184,58 @@
     "language_identical": 2,
     "language_different": 6,
     "conclusion": "language weights are not bit-identical, which is why quality was re-measured rather than inherited"
+  },
+  "ladder": {
+    "protocol": "cold first pass per level, distinct text per level, prompt built to size, label = usage.prompt_tokens",
+    "rows": [
+      {
+        "prompt_tokens": 2906,
+        "ttft_s": 2.626,
+        "prefill_tok_s": 1106.8,
+        "decode_tok_s": 21.35
+      },
+      {
+        "prompt_tokens": 11539,
+        "ttft_s": 9.328,
+        "prefill_tok_s": 1237.0,
+        "decode_tok_s": 20.69
+      },
+      {
+        "prompt_tokens": 23051,
+        "ttft_s": 18.525,
+        "prefill_tok_s": 1244.3,
+        "decode_tok_s": 20.77
+      },
+      {
+        "prompt_tokens": 30950,
+        "ttft_s": 24.202,
+        "prefill_tok_s": 1278.8,
+        "decode_tok_s": 21.22
+      }
+    ],
+    "note": "replaces the earlier 8k/32k rows (3,179 real tokens; 32k prefill was a warm-cache repeat)"
+  },
+  "concurrency": {
+    "protocol": "threaded, 8k-token prompt, 256-token budget, decode-only aggregate computed from per-stream rates",
+    "c1": {
+      "streams": 1,
+      "completion_tokens": 256,
+      "wall_s": 18.49,
+      "decode_tok_s": 21.44
+    },
+    "c4": {
+      "streams": 4,
+      "completion_tokens": 1024,
+      "wall_s": 59.25,
+      "wall_aggregate_tok_s": 17.28,
+      "per_stream_decode_tok_s": [
+        5.29,
+        4.97,
+        5.12,
+        5.54
+      ],
+      "decode_only_aggregate_tok_s": 20.83
+    },
+    "finding": "aggregate decode is ~21 tok/s at c1 and ~20.8 at c4: no batching gain; extra streams buy latency, not capacity"
   }
 }
