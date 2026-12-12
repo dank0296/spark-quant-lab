@@ -21,6 +21,7 @@
     "max_tokens": 2500,
     "max_connections": 1,
     "endpoint": "http://127.0.0.1:8888/v1 (TensorFold)",
+    "server_default_sampling": "temperature 1.0, top_p 0.95 (engine startup line); the temperature:unset runs used this, and so did the v1 baseline",
     "runs": [
       {
         "temperature": "unset (server default)",
