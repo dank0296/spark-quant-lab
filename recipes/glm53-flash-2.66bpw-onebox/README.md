@@ -3,10 +3,11 @@
 321.3B-param hybrid MoE (288 experts, 8 active) converted from the 328 GB FP8 source to EXL3 at
 2.66 bpw and served on a **single** GB10, tested to a **262,144-token context** (the config allows 1,048,576 — we have only run 262k).
 
-- **Weights:** 104 GB, 16 shards, ~114 GB resident of 121.7 GB unified
+- **Weights:** 111.7 GB, 16 shards, ~114 GB resident of 121.7 GB unified
 - **Load:** ~60 s
-- **Decode:** 15–19 tok/s depending on context
-- **Prefill:** 665–970 tok/s
+- **Decode:** 15–19 tok/s (ExLlamaV3) · **21.8 tok/s** (TensorFold, v2 shards)
+- **Prefill:** 665–970 tok/s (ExLlamaV3) · **1,171–2,813 tok/s** (TensorFold)
+- **Vision:** works on the v2 shards — tower stored unquantized with `-vb 16` (347/347 tensors, OCR verified)
 - **Full 262k context works** — KV reservation ~0.72 GB
 
 ## Convert
@@ -27,6 +28,22 @@ cd ~/src/exllamav3 && ~/venvs/exl3/bin/python convert.py \
 
 Wall clock: **24.4 h** on one GB10 (start 2026-12-07 18:05 UTC, finish 2026-12-09 04:37 UTC).
 Dense layers are ~7 min; MoE layers settle at **~52 min** (872 tensors each).
+
+### v2: the vision fix
+
+The command above takes the architecture default `vision_bits: 6`, which strips the unfused
+image-tower weights TensorFold needs. Re-run with the tower stored unquantized:
+
+```bash
+cd ~/src/exllamav3 && ~/venvs/exl3/bin/python convert.py \
+  -i ~/models/GLM-5.3-Flash-FP8 \
+  -o ~/models/GLM-5.3-Flash-EXL3-2.6bpw-vb16 \
+  -w ~/models/exl3-work \
+  -b 2.6 -hb 6 -mb 4 -hq 2 -ss 8192 -vb 16
+```
+
+Wall clock **28 h** (2026-12-10 20:08 → 2026-12-12 00:13 UTC), output 111.76 GB in 16 shards.
+Result: 347/347 visual tensors load, OCR verified on the served model with a random-nonce PNG.
 
 Resume after a kill — never restart from zero:
 

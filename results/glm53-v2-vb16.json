@@ -1,0 +1,52 @@
+{
+  "build": "glm53-flash-2.66bpw-onebox",
+  "version": "v2 (-vb 16, vision tower unquantized)",
+  "measured_utc": "2026-12-12T06:15:45Z",
+  "hardware": "1x NVIDIA DGX Spark GB10, 121.7 GB unified",
+  "engine": "TensorFold (native), DRAFTER=none, KV fp8, CONTEXT=32768",
+  "checkpoint": {
+    "shards": 16,
+    "bytes": 111756939800,
+    "bits": 2.66,
+    "head_bits": 6,
+    "mtp_bits": 4,
+    "vision_bits": 16,
+    "visual_tensors_loaded": 347,
+    "visual_tensors_required": 347
+  },
+  "bench": {
+    "decode_256out": {
+      "runs": 3,
+      "decode_tok_s_median": 21.8,
+      "decode_all": [21.3, 21.8, 21.8]
+    },
+    "8k": {
+      "prompt_tokens": 3179,
+      "ttft_s_median": 1.34,
+      "prefill_tok_s_median": 2365.4,
+      "decode_tok_s_median": 21.6
+    },
+    "32k": {
+      "prompt_tokens": 26332,
+      "ttft_s_cold": 19.2,
+      "prefill_tok_s_cold": 1368.4,
+      "note": "the 1.5 s median in the raw log is a prompt-cache hit on the repeat run; the cold run is the number quoted",
+      "decode_tok_s_median": 21.6
+    }
+  },
+  "vision_test": {
+    "verdict": "PASS",
+    "method": "rendered PNG, random 6-char nonce + red square + green circle, base64 image_url",
+    "nonce_expected": "V5N655",
+    "answer": "The text is V5N655, the square is red, and the circle is green.",
+    "extra_probes": ["VISION-OK-42", "K7QW2M"],
+    "prompt_note": "shape-first phrasing can drop the text clause; text-first or text-only reads it reliably"
+  },
+  "weights_identity": {
+    "comparison": "sha256 of sampled tensors, v1 pack vs v2 pack",
+    "language_sampled": 8,
+    "language_identical": 2,
+    "language_different": 6,
+    "conclusion": "language weights are NOT bit-identical between passes; GSM8K 92.0% (n=200) was measured on v1 shards and is pending a re-run"
+  }
+}
