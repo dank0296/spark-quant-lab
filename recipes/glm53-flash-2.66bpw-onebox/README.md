@@ -5,7 +5,9 @@
 
 - **Weights:** 111.7 GB, 16 shards, ~114 GB resident of 121.7 GB unified
 - **Load:** ~60 s
-- **Decode:** 15–19 tok/s (ExLlamaV3) · **21.8 tok/s** (TensorFold, v2 shards)
+- **Decode:** 15–19 tok/s (ExLlamaV3) · **21.6 tok/s** median (TensorFold, v2 shards, four 256-token runs)
+- **Quality:** GSM8K **0.975 ± 0.011** default sampling, **0.980 ± 0.010** at temperature 0 (n=200, 5-shot, Inspect AI)
+- **Drafter:** off — the MTP head is present but quantized at `mtp_bits: 4`; TensorFold's `DRAFTER=mtp` needs `-mb 16`
 - **Prefill:** 665–970 tok/s (ExLlamaV3) · **1,171–2,813 tok/s** (TensorFold)
 - **Vision:** works on the v2 shards — tower stored unquantized with `-vb 16` (347/347 tensors, OCR verified)
 - **Full 262k context works** — KV reservation ~0.72 GB

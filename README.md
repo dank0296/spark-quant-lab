@@ -27,7 +27,7 @@ If you get different numbers, the result file tells you what to change.
 
 | build | model | quant | box | engine | context | decode | prefill | artifact |
 |---|---|---|---:|---|---|---:|---:|---|
-| [`glm53-flash-2.66bpw-onebox`](recipes/glm53-flash-2.66bpw-onebox/) | GLM-5.3-Flash 321.3B (288 experts / 8 active) | EXL3 **2.66 bpw** (`mul1`) · vision ✓ | 1× GB10 | ExLlamaV3 1.7.0 → TensorFold | 262,144 tested | 15.3–19.3 tok/s (EXL3)<br>**21.8** (TensorFold v2) | 665–970 tok/s (EXL3)<br>**1,171–2,813** (TensorFold) | **111.7 GB** · 16 shards · 24.4 h + 28 h (`-vb 16`) |
+| [`glm53-flash-2.66bpw-onebox`](recipes/glm53-flash-2.66bpw-onebox/) | GLM-5.3-Flash 321.3B (288 experts / 8 active) | EXL3 **2.66 bpw** (`mul1`) · vision ✓ | 1× GB10 | ExLlamaV3 1.7.0 → TensorFold | 262,144 tested | 15.3–19.3 tok/s (EXL3)<br>**21.6** (TensorFold v2, 256-token runs) | 665–970 tok/s (EXL3)<br>**1,171–2,813** (TensorFold) | **111.7 GB** · 16 shards · 24.4 h + 28 h (`-vb 16`) |
 | [`qwen4-35b-a3b-nvfp4`](recipes/qwen4-35b-a3b-nvfp4/) | Qwen4-35B-A3B 56.8B (3B active) | NVFP4 + DFLASH2 draft | 1× GB10 | SGLang | 65,536 | 56.5 → **208.7** tok/s at c1→c8 | 4,053 tok/s | 44 GB weights · ~26 GB resident |
 | [`docs/comparison-sage-exl3.md`](docs/comparison-sage-exl3.md) | Qwen4-35B-A3B | NVFP4 vs SAGE-EXL3 4.65 bpw | 1× GB10 | SGLang vs TabbyAPI | 65k vs 262k | 65.1 vs **77.4** tok/s (same harness) | — | 26 GB vs ~69 GiB resident |
 
@@ -43,12 +43,17 @@ If you get different numbers, the result file tells you what to change.
 > 247. Verified by image on the served model: a rendered PNG with a random nonce came back as
 > *"The text is V5N655, the square is red, and the circle is green."*
 >
-> Numbers on these shards: decode **21.8 tok/s** median (21.3 / 21.8 / 21.8), **8k** TTFT 1.34 s at
-> 2,365 tok/s prefill, **32k** cold prefill 1,368 tok/s → ~19.2 s TTFT. Bitrate unchanged at 2.66 bpw.
+> Quality re-measured on these shards (Inspect AI, `inspect_evals/gsm8k`, n=200, 5-shot):
+> **0.975 ± 0.011** at default sampling, **0.980 ± 0.010** at temperature 0 — against **0.920 ± 0.019**
+> for the earlier pack under the same harness. The rebuild did not cost quality.
 >
-> One thing we will not paper over: the rebuild is **not bit-identical** to v1. Sampled expert
-> tensors differ (6 of 8), so the GSM8K 92.0% below belongs to the earlier shards until it is re-run
-> on these files. Weights: [Hugging Face](https://huggingface.co/dank02/GLM-5.3-Flash-EXL3-2.66bpw-DankAI).
+> Decode: **21.6 tok/s** median over four 256-token runs, 256/256/256/256 delivered, TTFT 0.24–0.27 s
+> at ~40-token prompts. The older 21.8 row was measured on 63-token completions; same rate, softer
+> protocol, now replaced. Bitrate unchanged at 2.66 bpw.
+>
+> One thing we will not paper over: the rebuild is **not bit-identical** to v1 — sampled expert tensors
+> differ (6 of 8), which is why the v1 score had to be re-measured rather than inherited.
+> Weights: [Hugging Face](https://huggingface.co/dank02/GLM-5.3-Flash-EXL3-2.66bpw-DankAI).
 
 | context | TTFT | prefill | decode |
 |---|---:|---:|---:|
@@ -79,9 +84,22 @@ on TensorFold. Re-tested at a 32k window to rule out context size; it stayed 16.
 
 Two honest caveats, both measured:
 
-- **No drafter.** The upstream checkpoint ships **zero** `layers.45.*` tensors despite declaring
-  `num_nextn_predict_layers: 1`, so there is no MTP head to re-quant. `DRAFTER=none` is mandatory.
-  The one available DFlash2 drafter is CC BY-NC-ND 4.0 — unusable commercially.
+- **No drafter on this build — and the reason is not a missing head.** The checkpoint does ship the
+  MTP layer: `model.language_model.layers.45.*` is present in the FP8 source (1,760 tensors) and in
+  this pack (3,508 quantized tensors), with `mtp_bits: 4` in `config.json`. TensorFold's `DRAFTER=mtp`
+  path instead wants an **unquantized** `layers.45.eh_proj.weight`, and the converter wrote that
+  projection as EXL3 (`eh_proj.trellis`, `.suh`, `.svh`, `.mul1`):
+
+  ```
+  error: checkpoint has no tensor model.language_model.layers.45.eh_proj.weight
+  tensorfold: the native CUDA engine cannot load /model with its own glue kernels (MissingTensor)
+  ```
+
+  Enabling drafts needs `-mb 16` (`--mtp_bits`: "1-8, 1.5/2.5/3.5 (mul1 codebook), or 16 to store
+  unquantized") — a full re-convert, the same class of fix as `-vb 16`. Until then every decode
+  figure here is drafter-off. *(Correction: an earlier version of this file said the upstream ships
+  zero `layers.45.*` tensors. That was wrong — the search looked for keys named `mtp`/`nextn`.)*
+  The other drafter option is DFlash2, which is CC BY-NC-ND 4.0 — unusable commercially.
 - **Vision needed the `-vb 16` re-convert — now shipped.** The architecture default is
   `vision_bits: 6`, which strips the unfused image-tower weights the loader needs
   (`PartialVisionTower: 247 of 347`). The current shards pass `-vb 16` and load the full 347,

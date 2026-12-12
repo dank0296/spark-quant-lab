@@ -1,7 +1,7 @@
 {
   "build": "glm53-flash-2.66bpw-onebox",
   "version": "v2 (-vb 16, vision tower unquantized)",
-  "measured_utc": "2026-12-12T06:15:45Z",
+  "measured_utc": "2026-12-12T14:25:00Z",
   "hardware": "1x NVIDIA DGX Spark GB10, 121.7 GB unified",
   "engine": "TensorFold (native), DRAFTER=none, KV fp8, CONTEXT=32768",
   "checkpoint": {
@@ -14,25 +14,72 @@
     "visual_tensors_loaded": 347,
     "visual_tensors_required": 347
   },
-  "bench": {
-    "decode_256out": {
+  "quality": {
+    "harness": "Inspect AI 0.3.297 / inspect_evals 0.30.0, task inspect_evals/gsm8k",
+    "samples": 200,
+    "shots": 5,
+    "max_tokens": 2500,
+    "max_connections": 1,
+    "endpoint": "http://127.0.0.1:8888/v1 (TensorFold)",
+    "runs": [
+      {
+        "temperature": "unset (server default)",
+        "accuracy": 0.975,
+        "stderr": 0.011,
+        "tokens": {"input": 404818, "output": 20805},
+        "wall_s": 1338,
+        "log": "inspect-logs/2026-12-12T13-54-38-00-00_gsm8k_hSUNX4qwBkGTsX9qrs55Eq.eval"
+      },
+      {
+        "temperature": 0.0,
+        "accuracy": 0.98,
+        "stderr": 0.01,
+        "tokens": {"input": 404818, "output": 21275},
+        "wall_s": 1361,
+        "log": "inspect-logs/2026-12-12T13-31-34-00-00_gsm8k_fPPswqTYjUNLhFkspFXY7y.eval"
+      }
+    ],
+    "baseline_v1": {
+      "accuracy": 0.92,
+      "stderr": 0.019,
+      "temperature": "unset (server default)",
+      "samples": 200,
+      "note": "same harness, earlier shards; delta is +5.5 points, about 2.5 sigma at n=200"
+    }
+  },
+  "decode_256out": {
+    "protocol": "4 fixed prompts, max_tokens 256, no stop sequences, streaming, temperature 0",
+    "delivered_tokens": [256, 256, 256, 256],
+    "decode_tok_s_runs": [21.6, 21.65, 21.5, 21.61],
+    "decode_tok_s_median": 21.61,
+    "ttft_s_range": [0.242, 0.274],
+    "prompt_tokens_range": [34, 42],
+    "note": "replaces the earlier 21.8 row, which was measured on 63-token completions"
+  },
+  "drafter": {
+    "configured": "none",
+    "mtp_head_present": true,
+    "evidence": {
+      "source_tensors_at_layer45": 1760,
+      "pack_tensors_at_layer45": 3508,
+      "config_mtp_bits": 4,
+      "eh_proj_stored_as": ["trellis", "suh", "svh", "mul1"]
+    },
+    "attempted": "DRAFTER=mtp ./start.sh restart",
+    "result": "FAIL - MissingTensor",
+    "error": "checkpoint has no tensor model.language_model.layers.45.eh_proj.weight",
+    "fix_required": "re-convert with -mb 16 (--mtp_bits: 16 = store unquantized), same class as -vb 16",
+    "correction": "an earlier version of the card and repo claimed the upstream ships zero layers.45.* tensors; that was a key-search error, not a checkpoint fact"
+  },
+  "bench_superseded": {
+    "decode_256out_old": {
       "runs": 3,
       "decode_tok_s_median": 21.8,
-      "decode_all": [21.3, 21.8, 21.8]
+      "delivered_tokens": 63,
+      "reason": "63-token completions; same rate, softer protocol, replaced by decode_256out above"
     },
-    "8k": {
-      "prompt_tokens": 3179,
-      "ttft_s_median": 1.34,
-      "prefill_tok_s_median": 2365.4,
-      "decode_tok_s_median": 21.6
-    },
-    "32k": {
-      "prompt_tokens": 26332,
-      "ttft_s_cold": 19.2,
-      "prefill_tok_s_cold": 1368.4,
-      "note": "the 1.5 s median in the raw log is a prompt-cache hit on the repeat run; the cold run is the number quoted",
-      "decode_tok_s_median": 21.6
-    }
+    "8k_row": "measured 3,179 prompt tokens, not 8k; do not quote as an 8k row",
+    "32k_prefill": "17,563 tok/s was a warm-cache repeat; the cold pass was 1,368 tok/s"
   },
   "vision_test": {
     "verdict": "PASS",
@@ -47,6 +94,6 @@
     "language_sampled": 8,
     "language_identical": 2,
     "language_different": 6,
-    "conclusion": "language weights are NOT bit-identical between passes; GSM8K 92.0% (n=200) was measured on v1 shards and is pending a re-run"
+    "conclusion": "language weights are not bit-identical, which is why quality was re-measured rather than inherited"
   }
 }
