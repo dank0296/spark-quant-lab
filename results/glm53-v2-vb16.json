@@ -307,7 +307,8 @@
         }
       },
       "tiling_note": "images per request can go to 100 with the recipe's engine patch (engine default 4, stock cap 64), so tiling removes the pixel ceiling for practical documents",
-      "pdf_path": "engine supports --vision-pdf (pdfium, chromium/7725) and the flag is now in start.sh, but it still returns 501 with the exact chromium/7725 libpdfium.so mounted at /opt/pdfium and /opt/tensorfold/native/lib; unresolved engine-side check, not needed for images"
+      "pdf_path": "enabled with --vision-pdf; needs the ARM64 libpdfium (chromium/7725) because GB10 is aarch64 \u2014 an x86_64 build fails the same generic loader check. Measured: PDF file part and data-URL both 4/4 fields, 13.4 s, 4,109 prompt tokens",
+      "upstream_report": "github.com/MiaAI-Lab/GLM-5.3-Flash-1210-DGX-Spark/issues/18"
     }
   }
 }
