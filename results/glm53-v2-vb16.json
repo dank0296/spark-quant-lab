@@ -237,5 +237,52 @@
       "decode_only_aggregate_tok_s": 20.83
     },
     "finding": "aggregate decode is ~21 tok/s at c1 and ~20.8 at c4: no batching gain; extra streams buy latency, not capacity"
+  },
+  "field_tests": {
+    "note": "Run 2026-12-12 after publication, on the MTP build (DRAFTER=mtp, PARALLEL=1) unless stated. Protocol and scripts in the repo.",
+    "needle_in_haystack": {
+      "protocol": "20 probes, unique filler per probe, passcode at 10/50/90% depth, temperature 0, prompt cache not reused",
+      "found": "20/20",
+      "by_size": {
+        "7100_tokens": "10/10",
+        "26500_tokens": "10/10"
+      },
+      "wall_s_per_probe": "~22 at 26.5k prompt tokens"
+    },
+    "soak": {
+      "protocol": "200 sequential requests, ~700-token prompts, 256-token answers, memory+swap sampled per request",
+      "ok": "200/200",
+      "failure_rate": 0.0,
+      "latency_s": {
+        "median": 10.19,
+        "p95": 10.82
+      },
+      "decode_tok_s_median": 24.85,
+      "mem_available_min_mb": 3685,
+      "swap_free_min_mb": 13165,
+      "note": "memory floor 3.7 GB with no downward trend and swap never touched; the 0.9 GiB headroom figure was the engine's own budget print, not observed free memory"
+    },
+    "tool_use": {
+      "protocol": "8 multi-step tasks, 3 tools (calc/lookup/finish), agent loop, answers graded by value",
+      "passed": "8/8",
+      "malformed_tool_calls": 0,
+      "steps": "2-4 per task",
+      "wall_s": "2.5-5.7"
+    },
+    "vision_documents": {
+      "protocol": "synthetic but realistic invoice, 4 images: full page, table crop, small-print crop, blank control",
+      "fields_correct": "12/12",
+      "per_image": {
+        "full_page": "5/5",
+        "table_crop": "3/3",
+        "small_print": "3/3",
+        "blank_control": "1/1 (answered NONE)"
+      },
+      "hard_limit": "rejects images over 10 MB encoded, 8192 px a side, or 16 MP: \"image 1 exceeds the limits\" \u2014 the 4576x3900 render failed HTTP 400 until downscaled to 1600 px"
+    },
+    "repo_task": {
+      "protocol": "two planted bugs in a small module with 4 failing unit tests; tools ls/read_file/write_file/run_tests",
+      "result": "green in 13.5 s, 5 tool calls, one write to billing/calc.py; test file byte-identical (verified)"
+    }
   }
 }
