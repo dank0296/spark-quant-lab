@@ -55,6 +55,8 @@ If you get different numbers, the result file tells you what to change.
 > differ (6 of 8), which is why the v1 score had to be re-measured rather than inherited.
 > Weights: [Hugging Face](https://huggingface.co/dank02/GLM-5.3-Flash-EXL3-2.66bpw-DankAI).
 
+Serving notes for this checkpoint: [TensorFold path](docs/serving-tensorfold.md) · [engine A/B](docs/engine-ab.md).
+
 | context | TTFT | prefill | decode |
 |---|---:|---:|---:|
 | short | — | — | 19.3 tok/s |
