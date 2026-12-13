@@ -43,6 +43,12 @@ If you get different numbers, the result file tells you what to change.
 > 247. Verified by image on the served model: a rendered PNG with a random nonce came back as
 > *"The text is V5N655, the square is red, and the circle is green."*
 >
+> **Dense pages now go in at full size.** Recipe patch `0094` makes the engine's image limits
+> configurable (`TENSORFOLD_VISION_MAX_SIDE`, `TENSORFOLD_VISION_MAX_PIXELS`; upstream #7942).
+> Measured: a 17.8 MP invoice that used to return `400` is accepted and transcribed in full, and an
+> A4 at 600 dpi (34.8 MP) returns 4/4 fields exact. Prompt tokens stay ~4.0k either way — the tower
+> resizes into its visual-token budget, so detail past that comes from `--vision-image-tokens`.
+>
 > Quality re-measured on these shards (Inspect AI, `inspect_evals/gsm8k`, n=200, 5-shot):
 > **0.975 ± 0.011** at default sampling, **0.980 ± 0.010** at temperature 0 — against **0.920 ± 0.019**
 > for the earlier pack under the same harness. The rebuild did not cost quality.

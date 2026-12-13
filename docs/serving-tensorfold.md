@@ -123,16 +123,33 @@ from the committed result rather than estimated:
 One practical note from that work: ask for the **text first**. A shape-first phrasing (`read the text
 and name the colours`) can score a false FAIL because the model answers the easier clause.
 
-## Two limits you will hit before the model does
+## Limits, and what they now cost
 
-- **Image size.** Requests over **10 MB encoded, 8192 px a side, or 16 MP** are refused:
-  `image 1 exceeds the limits`. The numbers are compiled into the engine — no flag, no `TENSORFOLD_*`
-  variable. Client-side fixes measured 6/6 fields on a dense invoice: downscale to 1600 px, or tile
-  2×2 / 3×3 into one request. Reported upstream as
-  [TensorFold#7873](https://github.com/ashhart/TensorFold/issues/7873).
+- **Image size is configurable here.** The stock engine refuses over **10 MB encoded, 8192 px a side,
+  or 16 MP decoded**. Recipe patch `0094` turns those into two environment variables (upstream as
+  [TensorFold#7942](https://github.com/ashhart/TensorFold/pull/7942), in the next release):
+
+  ```bash
+  export TENSORFOLD_VISION_MAX_SIDE=16384        # stock 8192
+  export TENSORFOLD_VISION_MAX_PIXELS=89478485   # stock 16,777,216
+  ```
+
+  Measured on the patched build, one image per request:
+
+  | image | before | now |
+  |---|---|---|
+  | 4576×3900 invoice, 17.8 MP, 0.52 MB | `400 image 1 exceeds the limits` | accepted, 30.6 s, 4,093 prompt tokens, full page correct |
+  | A4 at 600 dpi, 4960×7016, 34.8 MP, 0.97 MB | refused | accepted, 14.0 s, 4,011 prompt tokens, **4/4 fields exact** |
+  | 10,000×10,000, 100 MP | refused | refused as undecodable — hard ceiling is Pillow's bomb bound, 89,478,485 px |
+
+  Prompt tokens stay at ~4.0k at every size because the tower resizes into its visual-token budget:
+  bigger images get through the door, but detail past that budget comes from `--vision-image-tokens`,
+  not resolution. On a stock build the client workarounds still hold — downscale to 1600 px, or tile
+  2×2 / 3×3 — both measured 6/6 fields.
 - **PDF needs the arm64 library.** `--vision-pdf` works (PDFium, chromium/7725) and is enabled in this
   recipe, but GB10's userland is **aarch64**: an x86_64 `libpdfium.so` fails with the same generic
-  "libpdfium.so is required" message. Use `pdfium-linux-arm64.tgz`. A PDF page then reads in ~13 s.
+  "libpdfium.so is required" message. Use `pdfium-linux-arm64.tgz`. A PDF page then reads in ~13 s, at
+  its native raster size under the limits above.
 
 ## What this path is not
 
