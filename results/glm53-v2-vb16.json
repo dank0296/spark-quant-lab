@@ -283,6 +283,31 @@
     "repo_task": {
       "protocol": "two planted bugs in a small module with 4 failing unit tests; tools ls/read_file/write_file/run_tests",
       "result": "green in 13.5 s, 5 tool calls, one write to billing/calc.py; test file byte-identical (verified)"
+    },
+    "vision_limits": {
+      "hard_cap": "10 MB encoded, 8192 px a side, 16 MP \u2014 enforced in tensorfold-native's request validator",
+      "configurable": "no: no flag in `serve --help`, no TENSORFOLD_* env var, constants not exposed in config",
+      "workarounds_measured": {
+        "downscale_1600px": {
+          "fields": "6/6",
+          "wall_s": 7.9,
+          "prompt_tokens": 2906
+        },
+        "tiles_2x2": {
+          "images": 4,
+          "fields": "6/6",
+          "wall_s": 7.1,
+          "prompt_tokens": 4072
+        },
+        "tiles_3x3": {
+          "images": 9,
+          "fields": "6/6",
+          "wall_s": 6.4,
+          "prompt_tokens": 4047
+        }
+      },
+      "tiling_note": "images per request can go to 100 with the recipe's engine patch (engine default 4, stock cap 64), so tiling removes the pixel ceiling for practical documents",
+      "pdf_path": "engine supports --vision-pdf (pdfium, chromium/7725) and the flag is now in start.sh, but it still returns 501 with the exact chromium/7725 libpdfium.so mounted at /opt/pdfium and /opt/tensorfold/native/lib; unresolved engine-side check, not needed for images"
     }
   }
 }
