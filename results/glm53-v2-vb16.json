@@ -308,7 +308,11 @@
       },
       "tiling_note": "images per request can go to 100 with the recipe's engine patch (engine default 4, stock cap 64), so tiling removes the pixel ceiling for practical documents",
       "pdf_path": "enabled with --vision-pdf; needs the ARM64 libpdfium (chromium/7725) because GB10 is aarch64 \u2014 an x86_64 build fails the same generic loader check. Measured: PDF file part and data-URL both 4/4 fields, 13.4 s, 4,109 prompt tokens",
-      "upstream_report": "github.com/MiaAI-Lab/GLM-5.3-Flash-1210-DGX-Spark/issues/18"
+      "upstream_report": {
+        "engine": "https://github.com/ashhart/TensorFold/issues/7873",
+        "recipe": "https://github.com/MiaAI-Lab/GLM-5.3-Flash-1210-DGX-Spark/issues/18",
+        "ask": "configurable --vision-max-side / --vision-max-pixels / --vision-max-image-bytes; print effective limits; document the cap"
+      }
     }
   }
 }
