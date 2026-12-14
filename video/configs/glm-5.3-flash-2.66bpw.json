@@ -1,0 +1,94 @@
+{
+  "_comment": "One file per model. Change the strings and numbers, re-run ./make.sh. Nothing else moves.",
+  "slug": "glm-5.3-flash-2.66bpw",
+  "brand": "DANK AI",
+  "handle": "@dank0296",
+  "device_image": "device.png",
+  "hero": {
+    "title": "GLM-5.3-Flash",
+    "sub": "MIXTURE OF EXPERTS",
+    "big": "321.3B",
+    "note": "288 EXPERTS \u00b7 8 ACTIVE PER TOKEN",
+    "bottom": "ONE DGX SPARK",
+    "foot": [
+      "EXL3",
+      "2.66 BITS PER WEIGHT",
+      "111.7 GB"
+    ]
+  },
+  "hook": {
+    "small": "111.7 GB ON ONE BOX",
+    "big": "Did it<br><em>get dumber?</em>",
+    "tail": "GSM8K has the answer &rarr;"
+  },
+  "bench": {
+    "title": "Still sharp",
+    "meta": "INSPECT AI \u00b7 ONE RUN \u00b7 SAME HARNESS",
+    "rows": [
+      {
+        "name": "GSM8K",
+        "score": "196 / 200 \u00b7 5-shot",
+        "value": "98.0%",
+        "pct": 98.0,
+        "color": "#8CFF2A"
+      },
+      {
+        "name": "HumanEval",
+        "score": "155 / 164",
+        "value": "94.5%",
+        "pct": 94.5,
+        "color": "#7fb6ff"
+      }
+    ],
+    "banner": "2.66 bits. 111.7 GB. Still 98% on GSM8K."
+  },
+  "speed": {
+    "kicker": "DECODE \u00b7 DRAFTS ON",
+    "big": "31.4",
+    "unit": "TOKENS / SECOND \u00b7 ONE BOX",
+    "cells": [
+      {
+        "value": "1,274",
+        "label": "PREFILL TOK/S"
+      },
+      {
+        "value": "262k",
+        "label": "CONTEXT TESTED"
+      },
+      {
+        "value": "59 s",
+        "label": "MODEL LOAD"
+      }
+    ],
+    "caption": "21.6 tok/s without drafts \u2192 <span style=\"color:#8CFF2A\">+45%</span>"
+  },
+  "outro": {
+    "lines": [
+      {
+        "text": "Quantized."
+      },
+      {
+        "text": "Benchmarked."
+      },
+      {
+        "text": "Shipped.",
+        "green": true
+      }
+    ],
+    "url_lines": [
+      "huggingface.co/dank02/",
+      "GLM-5.3-Flash-EXL3-2.66bpw-DankAI"
+    ],
+    "meta": "VISION \u00b7 34.8 MP PAGES \u00b7 16 SHARDS \u00b7 111.7 GB"
+  },
+  "audio": {
+    "seed": 7,
+    "bpm": 96,
+    "duration": 26.0
+  },
+  "timing": {
+    "scene_seconds": 5.6,
+    "crossfade": 0.5,
+    "fps": 30
+  }
+}

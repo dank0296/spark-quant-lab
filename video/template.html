@@ -1,0 +1,197 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<title>dank-llm-card</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=JetBrains+Mono:wght@400;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:#000}
+#stage{width:1080px;height:1350px;position:relative;overflow:hidden;background:#04060a;
+  font-family:Inter,system-ui,sans-serif;color:#fff}
+.scene{position:absolute;inset:0;opacity:0}
+.scene.on{opacity:1}
+.bg{position:absolute;inset:0;background:
+  radial-gradient(900px 620px at 50% 52%, rgba(200,162,74,.16), transparent 70%),
+  radial-gradient(700px 500px at 12% 8%, rgba(140,255,42,.10), transparent 65%),
+  radial-gradient(760px 560px at 88% 92%, rgba(70,120,255,.08), transparent 68%),
+  #04060a;}
+.stars{position:absolute;inset:0;opacity:.55}
+.stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:#e9d9a8;
+  box-shadow:0 0 6px 1px rgba(233,217,168,.5)}
+.bar{position:absolute;left:64px;right:64px;top:72px;display:flex;justify-content:space-between;
+  align-items:center;font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:.06em}
+.bar .l{display:flex;align-items:center;gap:14px}
+.sl{display:inline-block;width:9px;height:26px;background:#8CFF2A;transform:skewX(-18deg)}
+.bar .r{color:#cfd6c9}
+
+.h-title{position:absolute;top:168px;width:100%;text-align:center;font-weight:800;font-size:74px;letter-spacing:-.02em}
+.h-sub{position:absolute;top:258px;width:100%;text-align:center;font-family:'JetBrains Mono',monospace;
+  font-size:22px;letter-spacing:.22em;color:#9aa39a}
+.h-num{position:absolute;top:296px;width:100%;text-align:center;font-weight:900;font-size:232px;line-height:1;
+  letter-spacing:-.045em;color:#8CFF2A;text-shadow:0 0 60px rgba(140,255,42,.30)}
+.h-note{position:absolute;top:522px;width:100%;text-align:center;font-family:'JetBrains Mono',monospace;
+  font-size:21px;letter-spacing:.20em;color:#cfd6c9}
+.dev{position:absolute;left:110px;width:860px;top:566px;
+  -webkit-mask-image:radial-gradient(closest-side,#000 60%,transparent 100%);
+  mask-image:radial-gradient(closest-side,#000 60%,transparent 100%)}
+.one{position:absolute;bottom:286px;width:100%;text-align:center;font-weight:900;font-size:96px;
+  letter-spacing:-.02em;text-shadow:0 6px 40px #000,0 0 18px rgba(0,0,0,.9)}
+.foot{position:absolute;bottom:206px;width:100%;text-align:center;font-family:'JetBrains Mono',monospace;
+  font-size:23px;letter-spacing:.12em;color:#8CFF2A}
+.foot span{color:#6b756b;margin:0 12px}
+
+/* scene 2 — paper: warm off-white, black type, gold rules (deliberately not the lime look) */
+.paper{position:absolute;inset:0;background:#F3EEE4}
+.paper:after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(900px 700px at 50% 40%, rgba(200,162,74,.20), transparent 72%)}
+.paper .grid{position:absolute;inset:0;opacity:.5;
+  background-image:radial-gradient(rgba(140,106,31,.28) 1.6px, transparent 1.8px);
+  background-size:38px 38px}
+.paper .bar{color:#0d0b08}
+.paper .bar .r{color:rgba(13,11,8,.58)}
+.paper .small{position:absolute;top:318px;width:100%;text-align:center;color:#8a6a1f;
+  font-family:'JetBrains Mono',monospace;font-size:26px;letter-spacing:.16em}
+.paper .big{position:absolute;top:382px;width:100%;text-align:center;color:#0d0b08;font-weight:900;
+  font-size:152px;line-height:.98;letter-spacing:-.04em}
+.paper .big em{font-style:normal;-webkit-text-stroke:3px #0d0b08;color:transparent}
+.paper .tail{position:absolute;bottom:296px;width:100%;text-align:center;color:rgba(13,11,8,.72);
+  font-family:'JetBrains Mono',monospace;font-size:29px;letter-spacing:.05em}
+.rule{position:absolute;left:72px;right:72px;height:3px;background:#C8A24A}
+.rule.t{top:262px}
+.rule.b{bottom:238px}
+
+.b-head{position:absolute;top:170px;width:100%;text-align:center}
+.b-title{font-weight:900;font-size:92px;letter-spacing:-.03em}
+.b-meta{font-family:'JetBrains Mono',monospace;font-size:23px;letter-spacing:.16em;color:#9aa39a;margin-top:10px}
+.rows{position:absolute;top:404px;left:72px;right:72px}
+.row{margin-bottom:92px}
+.row .lab{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:22px}
+.row .name{font-weight:800;font-size:46px}
+.row .score{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:34px;color:#cfd6c9}
+.row .big{font-weight:900;font-size:96px;letter-spacing:-.03em;margin-bottom:20px}
+.track{height:30px;border-radius:16px;background:#151d13;overflow:hidden}
+.fill{height:100%;border-radius:16px}
+.banner{position:absolute;bottom:190px;left:72px;right:72px;background:#8CFF2A;color:#08110a;
+  border-radius:20px;padding:28px 34px;font-weight:800;font-size:38px;line-height:1.2;letter-spacing:-.01em}
+
+.s-big{position:absolute;top:330px;width:100%;text-align:center;font-weight:900;font-size:292px;line-height:.9;
+  letter-spacing:-.05em;color:#8CFF2A;text-shadow:0 0 70px rgba(140,255,42,.30)}
+.s-unit{position:absolute;top:652px;width:100%;text-align:center;font-family:'JetBrains Mono',monospace;
+  font-size:30px;letter-spacing:.22em;color:#cfd6c9}
+.s-row{position:absolute;bottom:300px;left:64px;right:64px;display:flex;gap:26px}
+.cell{flex:1;border:2px solid #1e2a1c;border-radius:18px;padding:26px 18px;text-align:center;background:rgba(255,255,255,.02)}
+.cell b{display:block;font-size:50px;font-weight:900}
+.cell span{display:block;margin-top:10px;font-family:'JetBrains Mono',monospace;font-size:20px;letter-spacing:.08em;color:#a8b3a5}
+.s-cap{position:absolute;bottom:206px;width:100%;text-align:center;font-weight:800;font-size:40px}
+
+.o-dev{position:absolute;left:170px;width:740px;top:236px;opacity:.9;
+  -webkit-mask-image:radial-gradient(closest-side,#000 58%,transparent 100%);
+  mask-image:radial-gradient(closest-side,#000 58%,transparent 100%)}
+.o-1{position:absolute;bottom:470px;width:100%;text-align:center;font-weight:900;font-size:82px;line-height:1.04}
+.o-2{position:absolute;bottom:330px;width:100%;text-align:center;font-family:'JetBrains Mono',monospace;
+  font-size:30px;letter-spacing:.02em;color:#8CFF2A;line-height:1.5}
+.o-3{position:absolute;bottom:224px;width:100%;text-align:center;font-family:'JetBrains Mono',monospace;
+  font-size:21px;letter-spacing:.12em;color:#8a9487}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+const C = window.CFG_JSON || {};
+const el = (t, cls, html) => { const n = document.createElement(t); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
+const stage = document.getElementById('stage');
+
+function bar(light) {
+  const b = el('div', 'bar' + (light ? '' : ''));
+  b.appendChild(el('div', 'l', `<span class="sl"${light ? ' style="background:#0b1400"' : ''}></span><span>${C.brand}</span>`));
+  b.appendChild(el('div', 'r', C.handle));
+  return b;
+}
+function stars() {
+  const s = el('div', 'stars');
+  for (let i = 0; i < 90; i++) {
+    const d = el('i');
+    d.style.left = (Math.random() * 1080).toFixed(1) + 'px';
+    d.style.top = (Math.random() * 1350).toFixed(1) + 'px';
+    d.style.opacity = (0.15 + Math.random() * 0.75).toFixed(2);
+    s.appendChild(d);
+  }
+  return s;
+}
+function bg() { const d = el('div', 'bg'); return d; }
+
+// 1 hero
+const s1 = el('section', 'scene');
+s1.appendChild(bg()); s1.appendChild(stars()); s1.appendChild(bar(false));
+s1.appendChild(el('div', 'h-title', C.hero.title));
+s1.appendChild(el('div', 'h-sub', C.hero.sub));
+s1.appendChild(el('div', 'h-num', C.hero.big));
+s1.appendChild(el('div', 'h-note', C.hero.note));
+const img = el('img', 'dev'); img.src = C.device_image; s1.appendChild(img);
+s1.appendChild(el('div', 'one', C.hero.bottom));
+s1.appendChild(el('div', 'foot', C.hero.foot.join('<span>/</span>')));
+stage.appendChild(s1);
+
+// 2 hook
+const s2 = el('section', 'scene');
+const lime = el('div', 'paper'); lime.appendChild(el('div', 'grid')); lime.appendChild(bar(true));
+  lime.appendChild(el('div', 'rule t')); lime.appendChild(el('div', 'rule b'));
+lime.appendChild(el('div', 'small', C.hook.small));
+lime.appendChild(el('div', 'big', C.hook.big));
+lime.appendChild(el('div', 'tail', C.hook.tail));
+s2.appendChild(lime); stage.appendChild(s2);
+
+// 3 bench
+const s3 = el('section', 'scene');
+s3.appendChild(bg()); s3.appendChild(stars()); s3.appendChild(bar(false));
+const head = el('div', 'b-head'); head.appendChild(el('div', 'b-title', C.bench.title));
+head.appendChild(el('div', 'b-meta', C.bench.meta)); s3.appendChild(head);
+const rows = el('div', 'rows');
+for (const r of C.bench.rows) {
+  const row = el('div', 'row');
+  const lab = el('div', 'lab');
+  lab.appendChild(el('div', 'name', r.name)); lab.appendChild(el('div', 'score', r.score));
+  row.appendChild(lab);
+  const big = el('div', 'big', r.value); big.style.color = r.color; row.appendChild(big);
+  const track = el('div', 'track'); const fill = el('div', 'fill');
+  fill.style.width = r.pct + '%'; fill.style.background = r.color; track.appendChild(fill);
+  row.appendChild(track); rows.appendChild(row);
+}
+s3.appendChild(rows);
+s3.appendChild(el('div', 'banner', C.bench.banner));
+stage.appendChild(s3);
+
+// 4 speed
+const s4 = el('section', 'scene');
+s4.appendChild(bg()); s4.appendChild(stars()); s4.appendChild(bar(false));
+const kick = el('div', 'h-sub', C.speed.kicker); kick.style.top = '236px'; s4.appendChild(kick);
+s4.appendChild(el('div', 's-big', C.speed.big));
+s4.appendChild(el('div', 's-unit', C.speed.unit));
+const cells = el('div', 's-row');
+for (const c of C.speed.cells) {
+  const cell = el('div', 'cell'); cell.appendChild(el('b', null, c.value)); cell.appendChild(el('span', null, c.label));
+  cells.appendChild(cell);
+}
+s4.appendChild(cells);
+s4.appendChild(el('div', 's-cap', C.speed.caption));
+stage.appendChild(s4);
+
+// 5 outro
+const s5 = el('section', 'scene');
+s5.appendChild(bg()); s5.appendChild(stars()); s5.appendChild(bar(false));
+const oimg = el('img', 'o-dev'); oimg.src = C.device_image; s5.appendChild(oimg);
+s5.appendChild(el('div', 'o-1', C.outro.lines.map((l, i) =>
+  l.green ? `<span style="color:#8CFF2A">${l.text}</span>` : l.text).join('<br>')));
+s5.appendChild(el('div', 'o-2', C.outro.url_lines.join('<br>')));
+s5.appendChild(el('div', 'o-3', C.outro.meta));
+stage.appendChild(s5);
+
+function show(n) {
+  document.querySelectorAll('.scene').forEach(s => s.classList.remove('on'));
+  document.getElementById('stage').children[n - 1].classList.add('on');
+  return n;
+}
+const q = new URLSearchParams(location.search);
+show(parseInt(q.get('scene') || '1', 10));
+window.show = show;
+</script>
+</body></html>
