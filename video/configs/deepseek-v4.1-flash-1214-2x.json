@@ -1,5 +1,5 @@
 {
-  "_comment": "DeepSeek-V4.1-Flash-1214 2.4 bpw on 2x DGX Spark. Numbers from runs/dsv41-1214-2.4bpw-drafts0.json (TensorFold TP=2, DRAFTS=0, T=0, reps 2). DSpark (MTP drafts) off: MTP shared-expert width issue, see HF card.",
+  "_comment": "DeepSeek-V4.1-Flash-1214 2.4 bpw on 2x DGX Spark. Numbers from runs/dsv41-1214-2.4bpw-drafts-on.json (TensorFold TP=2, DSpark drafts on, acceptance 0.57, T=0, reps 2). Prefill/load from the same harness drafts-off run; prefill unchanged by drafts.",
   "slug": "deepseek-v4.1-flash-1214-2x",
   "brand": "DANK AI",
   "handle": "@dank0296",
@@ -23,28 +23,28 @@
   },
   "bench": {
     "title": "Speed, measured",
-    "meta": "TENSORFOLD TP=2 \u00b7 T=0 \u00b7 DRAFTS OFF",
+    "meta": "TENSORFOLD TP=2 \u00b7 T=0 \u00b7 DRAFTS ON",
     "rows": [
       {
         "name": "Decode \u00b7 1 stream",
-        "score": "42.7 tok/s",
-        "value": "TTFT 0.18 s",
-        "pct": 37,
+        "score": "58.4 tok/s",
+        "value": "accept 0.57",
+        "pct": 41,
         "color": "#8CFF2A"
       },
       {
         "name": "Decode \u00b7 4 streams",
-        "score": "115.9 tok/s",
-        "value": "29.9 each",
+        "score": "140.9 tok/s",
+        "value": "35.9 each",
         "pct": 100,
         "color": "#7fb6ff"
       }
     ],
-    "banner": "No draft tokens. 115.9 tok/s aggregate at 4 streams."
+    "banner": "DSpark drafts on: 0.57 accepted per drafted token."
   },
   "speed": {
-    "kicker": "DECODE \u00b7 DRAFTS OFF",
-    "big": "42.7",
+    "kicker": "DECODE \u00b7 DRAFTS ON",
+    "big": "58.4",
     "unit": "TOKENS / SECOND \u00b7 TWO BOXES",
     "cells": [
       {
@@ -56,11 +56,11 @@
         "label": "CONTEXT WINDOW"
       },
       {
-        "value": "3.4 min",
-        "label": "MODEL LOAD"
+        "value": "140.9",
+        "label": "4-STREAM TOTAL"
       }
     ],
-    "caption": "prefill 2,433 @2K \u2192 <span style=\"color:#8CFF2A\">2,968 @32K tok/s</span>"
+    "caption": "2 streams <span style=\"color:#8CFF2A\">90.5 tok/s</span> \u00b7 4 streams 140.9"
   },
   "outro": {
     "lines": [
