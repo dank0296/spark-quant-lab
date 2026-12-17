@@ -1,0 +1,94 @@
+{
+  "_comment": "DeepSeek-V4.1-Flash-1214 2.4 bpw on 2x DGX Spark. Numbers from runs/dsv41-1214-2.4bpw-drafts0.json (TensorFold TP=2, DRAFTS=0, T=0, reps 2). DSpark (MTP drafts) off: MTP shared-expert width issue, see HF card.",
+  "slug": "deepseek-v4.1-flash-1214-2x",
+  "brand": "DANK AI",
+  "handle": "@dank0296",
+  "device_image": "device2.png",
+  "hero": {
+    "title": "DeepSeek-V4.1-Flash-1214",
+    "sub": "MIXTURE OF EXPERTS",
+    "big": "763B",
+    "note": "384 EXPERTS \u00b7 6 ACTIVE PER TOKEN \u00b7 40 LAYERS",
+    "bottom": "TWO DGX SPARKS",
+    "foot": [
+      "EXL3",
+      "2.43 BITS PER WEIGHT",
+      "166.8 GiB"
+    ]
+  },
+  "hook": {
+    "small": "166.8 GiB ACROSS TWO BOXES",
+    "big": "Can it<br><em>serve?</em>",
+    "tail": "measured on the pair &rarr;"
+  },
+  "bench": {
+    "title": "Speed, measured",
+    "meta": "TENSORFOLD TP=2 \u00b7 T=0 \u00b7 DRAFTS OFF",
+    "rows": [
+      {
+        "name": "Decode \u00b7 1 stream",
+        "score": "42.7 tok/s",
+        "value": "TTFT 0.18 s",
+        "pct": 37,
+        "color": "#8CFF2A"
+      },
+      {
+        "name": "Decode \u00b7 4 streams",
+        "score": "115.9 tok/s",
+        "value": "29.9 each",
+        "pct": 100,
+        "color": "#7fb6ff"
+      }
+    ],
+    "banner": "No draft tokens. 115.9 tok/s aggregate at 4 streams."
+  },
+  "speed": {
+    "kicker": "DECODE \u00b7 DRAFTS OFF",
+    "big": "42.7",
+    "unit": "TOKENS / SECOND \u00b7 TWO BOXES",
+    "cells": [
+      {
+        "value": "2,968",
+        "label": "PREFILL TOK/S"
+      },
+      {
+        "value": "1M",
+        "label": "CONTEXT WINDOW"
+      },
+      {
+        "value": "3.4 min",
+        "label": "MODEL LOAD"
+      }
+    ],
+    "caption": "prefill 2,433 @2K \u2192 <span style=\"color:#8CFF2A\">2,968 @32K tok/s</span>"
+  },
+  "outro": {
+    "lines": [
+      {
+        "text": "Quantized."
+      },
+      {
+        "text": "Served."
+      },
+      {
+        "text": "Shipped.",
+        "green": true
+      }
+    ],
+    "url_lines": [
+      "huggingface.co/dank02/",
+      "DeepSeek-V4.1-Flash-1214-EXL3-2.4bpw-DankAI"
+    ],
+    "meta": "VISION \u00b7 1M CONTEXT \u00b7 EXL3 2.4 BPW \u00b7 36 SHARDS"
+  },
+  "audio": {
+    "seed": 7,
+    "bpm": 96,
+    "duration": 26.0
+  },
+  "timing": {
+    "scene_seconds": 5.6,
+    "crossfade": 0.5,
+    "fps": 30
+  }
+}
