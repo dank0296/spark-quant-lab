@@ -29,6 +29,7 @@ If you get different numbers, the result file tells you what to change.
 |---|---|---|---:|---|---|---:|---:|---|
 | [`glm53-flash-2.66bpw-onebox`](recipes/glm53-flash-2.66bpw-onebox/) | GLM-5.3-Flash 321.3B (288 experts / 8 active) | EXL3 **2.66 bpw** (`mul1`) · vision ✓ | 1× GB10 | ExLlamaV3 1.7.0 → TensorFold | 262,144 tested | 15.3–19.3 tok/s (EXL3)<br>**21.6** (TensorFold v2, 256-token runs) | 665–970 tok/s (EXL3)<br>**1,171–2,813** (TensorFold) | **111.7 GB** · 16 shards · 24.4 h + 28 h (`-vb 16`) |
 | [`qwen4-35b-a3b-nvfp4`](recipes/qwen4-35b-a3b-nvfp4/) | Qwen4-35B-A3B 56.8B (3B active) | NVFP4 + DFLASH2 draft | 1× GB10 | SGLang | 65,536 | 56.5 → **208.7** tok/s at c1→c8 | 4,053 tok/s | 44 GB weights · ~26 GB resident |
+| [`deepseek-v4.1-flash-1214-2.4bpw-2x-spark`](recipes/deepseek-v4.1-flash-1214-2.4bpw-2x-spark/) | DeepSeek-V4.1-Flash-1214 763B (384 experts / 6 active) | EXL3 **2.43 bpw** (`mul1`) · vision ✓ | 2× GB10 | TensorFold TP=2 | **1,048,576** | **58.4** tok/s (c1) · **140.9** aggregate (c4), DSpark drafts on | 2,433–2,968 tok/s | **166.8 GiB** · 36 shards + 189 GB Engram |
 | [`docs/comparison-sage-exl3.md`](docs/comparison-sage-exl3.md) | Qwen4-35B-A3B | NVFP4 vs SAGE-EXL3 4.65 bpw | 1× GB10 | SGLang vs TabbyAPI | 65k vs 262k | 65.1 vs **77.4** tok/s (same harness) | — | 26 GB vs ~69 GiB resident |
 
 ---
@@ -144,6 +145,33 @@ which buys context depth and prose/devops speed; ours is 2.7× leaner and wins o
 
 ---
 
+## DeepSeek-V4.1-Flash-1214 · 2.43 bpw EXL3 · 2× DGX Spark · 1,048,576 context
+
+763B-param MoE (384 experts, 6 active, 40 layers) quantized from the FP8 release to **2.43 bpw** —
+**166.8 GiB of core weights in 36 shards** plus the base model's 189 GB FP8 Engram table. Served
+across two GB10s with TensorFold TP=2 at the native 1M context, 4 slots.
+
+**Weights: [Hugging Face](https://huggingface.co/dank02/DeepSeek-V4.1-Flash-1214-EXL3-2.4bpw-DankAI)** · recipe and flags: [recipes/deepseek-v4.1-flash-1214-2.4bpw-2x-spark/](recipes/deepseek-v4.1-flash-1214-2.4bpw-2x-spark/)
+
+| metric | drafts on (DSpark) | drafts off |
+|---|---:|---:|
+| decode, 1 stream | **58.4 tok/s** (TTFT 0.21 s) | 42.7 tok/s |
+| decode, 2 streams aggregate | **90.5 tok/s** | 70.5 tok/s |
+| decode, 4 streams aggregate | **140.9 tok/s** | 115.9 tok/s |
+| draft acceptance | 0.57 | — |
+| prefill 2K → 32K | — | 2,433 → 2,968 tok/s |
+| errors | 0 | 0 |
+
+> **The MTP trap.** `-mb 4 -hq 2` leaves the three MTP layers' `shared_experts` at 8 bpw while the
+> routed experts are 4 bpw; TensorFold's dsv41 engine only has `{8,8}`, `{2,10}`, `{2,12}` width
+> instances, so drafts fail at boot with `NoInstance`. Fix: `util/convert_mtp.py -mb 4 -hq 0`,
+> splice the 4,836 MTP tensors into shards 35/36, then verify every group is `k2 8..8`. That took
+> single-stream decode from 42.7 to 58.4 tok/s.
+>
+> **Not measured:** no teacher-forced full-vocab KL against the FP8 source for this pack.
+
+---
+
 ## Reproduce
 
 ```bash
@@ -171,6 +199,7 @@ bench/sweep.py                        stdlib-only sweep: TTFT, decode at c1/c2/c
 bench/cruz_protocol.py                3 prompts × 4 repeats, rate = tokens / (last − first)
 recipes/glm53-flash-2.66bpw-onebox/   EXL3 conversion + serving, TensorFold A/B
 recipes/qwen4-35b-a3b-nvfp4/          SGLang + NVFP4 + DFLASH2, compose (TP=1 and TP=2 nodes)
+recipes/deepseek-v4.1-flash-1214-2.4bpw-2x-spark/  EXL3 2.4 bpw on 2× GB10, MTP 4 bpw fix, TP=2 serve
 results/                              raw JSON — the source of every table above
 docs/                                 model cards, post drafts, comparisons
 ```
@@ -192,6 +221,7 @@ the NVFP4 vs SAGE-EXL3 head-to-head, and the bench harness in this repo.
 | [ExLlamaV3](https://github.com/turboderp-org/exllamav3) | turboderp | MIT |
 | [SGLang](https://github.com/sgl-project/sglang) | LMSYS / SGLang team | Apache-2.0 |
 | GLM-5.3-Flash weights | [zai-org](https://huggingface.co/zai-org/GLM-5.3-Flash) | MIT |
+| DeepSeek-V4.1-Flash-1214 weights | [deepseek-ai](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214) | MIT |
 | Qwen4-35B-A3B base weights | Qwen | Apache-2.0 |
 | Qwen4 NVFP4 + DFLASH2 quants | RadixArk | per their model cards |
 | SAGE-EXL3 recipe (comparison column) | [vcruz305](https://github.com/vcruz305) | see their repo |

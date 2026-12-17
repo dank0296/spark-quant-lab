@@ -1,0 +1,268 @@
+{
+ "schema": 1,
+ "label": "drafts-on",
+ "model": "DeepSeek-V4.1-Flash-1214",
+ "url": "http://127.0.0.1:8888",
+ "salt": "e7cb05c3",
+ "seed": 1234,
+ "thinking": false,
+ "started": "2026-12-17T06:31:52-0600",
+ "host": "spark-bbcb",
+ "python": "3.12.3",
+ "argv": [
+  "--suite",
+  "decode,multi",
+  "--streams",
+  "1,2,4",
+  "--reps",
+  "2",
+  "--out",
+  "runs/dsv41-1214-2.4bpw-drafts-on.json",
+  "--label",
+  "drafts-on"
+ ],
+ "snapshots": {},
+ "runs": [
+  {
+   "prompt_tokens": 38,
+   "completion_tokens": 256,
+   "cached_tokens": 0,
+   "ttft_s": 0.21623753500171006,
+   "prefill_tok_s": 175.73267286689838,
+   "decode_tok_s": 58.47544042393569,
+   "total_s": 4.577382161049172,
+   "sse_events": 256,
+   "finish_reason": "length",
+   "t_last": 1066097.808774518,
+   "text": "# The Press That Remade the World: A History of the Printing Press\n\nFew inventions in human history have exerted as profound and far-reaching an influence as the printing press. Before its arrival, knowledge traveled at the pace of a scribe's hand and the life of a manuscript, and books were rare, precious objects reserved for the wealthy, the clerical, and the scholarly. After its arrival, ideas could be multiplied by the thousands, carried across continents, and placed in the hands of ordinary people. The printing press did not merely change how words were recorded; it transformed religion, politics, science, education, and the very structure of society. To trace its history is to trace the history of the modern world itself, from the workshops of fifteenth-century Germany to the digital screens of the twenty-first century.\n\n## The World Before Print\n\nTo appreciate the significance of the printing press, one must first understand the world it replaced. For millennia, the transmission of texts depended on scribes who copied manuscripts by hand, one at a time, often over months or years. In the ancient world, civilizations developed various writing surfaces\u2014clay tablets in Mesopotamia, papyrus in Egypt, parchment made from animal skins in Europe, and paper, invented in China around the second century CE,",
+   "server": {
+    "enable_thinking": false,
+    "reasoning_effort": "none",
+    "engine": "dsv41-cuda",
+    "tokens_per_second": 58.47351918713977,
+    "seconds": 4.360948401,
+    "prefill_seconds": 0.214033633,
+    "prefill_widths": [],
+    "prefill_raised": [],
+    "time_to_first_token": 0.214336083,
+    "sampling": "greedy",
+    "drafts": true,
+    "token_sha": "9cc5547b93e9",
+    "token_sha256": "9cc5547b93e9a1ffeeb25a7fc12963de36a7a124a5d202d029fe2e3254893a9c",
+    "min_rows": 1,
+    "prompt": 38,
+    "cached": 0,
+    "ttft_s": 0.2143,
+    "finish": "done",
+    "completion": 256,
+    "prefill_s": 0.214,
+    "decode_s": 4.3609,
+    "rounds": 130,
+    "drafted": 220,
+    "accepted": 125
+   },
+   "draft": {
+    "drafted": 220,
+    "accepted": 125,
+    "accepted_over_drafted": 0.5681818181818182
+   },
+   "suite": "decode",
+   "rep": 0
+  },
+  {
+   "prompt_tokens": 38,
+   "completion_tokens": 256,
+   "cached_tokens": 0,
+   "ttft_s": 0.19812414003536105,
+   "prefill_tok_s": 191.79893976179676,
+   "decode_tok_s": 58.42232041213385,
+   "total_s": 4.562992559047416,
+   "sse_events": 256,
+   "finish_reason": "length",
+   "t_last": 1066102.372205991,
+   "text": "# The Press That Remade the World: A History of the Printing Press\n\nFew inventions in human history have exerted as profound and far-reaching an influence as the printing press. Before its arrival, knowledge traveled at the pace of a scribe's hand and the life of a manuscript, and books were rare, precious objects reserved for the wealthy, the clerical, and the scholarly. After its arrival, ideas could be multiplied almost without limit, and the intellectual, religious, political, and scientific landscape of Europe\u2014and eventually the world\u2014was transformed forever. The story of the printing press is not merely a story about machinery; it is a story about the democratization of knowledge, the birth of modern media, and the remaking of civilization itself. To understand it fully, one must trace its prehistory in the scribal cultures of Asia and medieval Europe, examine the genius and persistence of Johannes Gutenberg, follow the explosive spread of the technology across the continent, and consider its consequences for religion, science, politics, and culture down to the present day.\n\n## The Long Prehistory: Writing, Paper, and the Scribal World\n\nLong before the printing press, humanity had already developed the essential ingredients of the technology: a writing system, a durable and portable writing surface,",
+   "server": {
+    "enable_thinking": false,
+    "reasoning_effort": "none",
+    "engine": "dsv41-cuda",
+    "tokens_per_second": 58.420412514959054,
+    "seconds": 4.364912691,
+    "prefill_seconds": 0.197269383,
+    "prefill_widths": [],
+    "prefill_raised": [],
+    "time_to_first_token": 0.197505032,
+    "sampling": "greedy",
+    "drafts": true,
+    "token_sha": "294b44ce7a96",
+    "token_sha256": "294b44ce7a967bdcd0c5ba3fc0673fbf8dd98984b19d9a02c73ea47afa502adf",
+    "min_rows": 1,
+    "prompt": 38,
+    "cached": 0,
+    "ttft_s": 0.1975,
+    "finish": "done",
+    "completion": 256,
+    "prefill_s": 0.1973,
+    "decode_s": 4.3649,
+    "rounds": 132,
+    "drafted": 212,
+    "accepted": 123
+   },
+   "draft": {
+    "drafted": 212,
+    "accepted": 123,
+    "accepted_over_drafted": 0.5801886792452831
+   },
+   "suite": "decode",
+   "rep": 1
+  },
+  {
+   "suite": "multi",
+   "streams": 1,
+   "rep": 0,
+   "errors": [],
+   "per_stream_decode_tok_s": [
+    56.1339987422473
+   ],
+   "ttft_s": [
+    0.1956547151785344
+   ],
+   "completion_tokens": 256,
+   "window_s": 4.542701494880021,
+   "aggregate_tok_s": 56.1339987422473,
+   "mean_stream_decode_tok_s": 56.1339987422473,
+   "draft": {
+    "drafted": 230,
+    "accepted": 120
+   }
+  },
+  {
+   "suite": "multi",
+   "streams": 1,
+   "rep": 1,
+   "errors": [],
+   "per_stream_decode_tok_s": [
+    61.2728368137426
+   ],
+   "ttft_s": [
+    0.19285068102180958
+   ],
+   "completion_tokens": 256,
+   "window_s": 4.161713628098369,
+   "aggregate_tok_s": 61.2728368137426,
+   "mean_stream_decode_tok_s": 61.2728368137426,
+   "draft": {
+    "drafted": 206,
+    "accepted": 129
+   }
+  },
+  {
+   "suite": "multi",
+   "streams": 2,
+   "rep": 0,
+   "errors": [],
+   "per_stream_decode_tok_s": [
+    44.82709833899815,
+    45.0813445974009
+   ],
+   "ttft_s": [
+    0.39453647495247424,
+    0.3948086039163172
+   ],
+   "completion_tokens": 512,
+   "window_s": 5.688523447839543,
+   "aggregate_tok_s": 89.6541966779963,
+   "mean_stream_decode_tok_s": 44.95422146819952,
+   "draft": {
+    "drafted": 454,
+    "accepted": 239
+   }
+  },
+  {
+   "suite": "multi",
+   "streams": 2,
+   "rep": 1,
+   "errors": [],
+   "per_stream_decode_tok_s": [
+    45.640336206817565,
+    48.32208256660686
+   ],
+   "ttft_s": [
+    0.39794451207853854,
+    0.3982805290725082
+   ],
+   "completion_tokens": 512,
+   "window_s": 5.587163049029186,
+   "aggregate_tok_s": 91.28067241363513,
+   "mean_stream_decode_tok_s": 46.98120938671221,
+   "draft": {
+    "drafted": 439,
+    "accepted": 245
+   }
+  },
+  {
+   "suite": "multi",
+   "streams": 4,
+   "rep": 0,
+   "errors": [],
+   "per_stream_decode_tok_s": [
+    36.48967450980453,
+    38.78401661549309,
+    36.809148259521116,
+    36.61976460598022
+   ],
+   "ttft_s": [
+    0.799489859957248,
+    0.7994415080174804,
+    0.8004533380735666,
+    0.8003530020359904
+   ],
+   "completion_tokens": 1024,
+   "window_s": 6.988278284901753,
+   "aggregate_tok_s": 145.95869803921812,
+   "mean_stream_decode_tok_s": 37.17565099769974,
+   "draft": {
+    "drafted": 811,
+    "accepted": 484
+   }
+  },
+  {
+   "suite": "multi",
+   "streams": 4,
+   "rep": 1,
+   "errors": [],
+   "per_stream_decode_tok_s": [
+    33.95980967902033,
+    35.929545519613306,
+    34.534984250080406,
+    33.960195883544195
+   ],
+   "ttft_s": [
+    0.5939372580032796,
+    0.8351202278863639,
+    0.5938126489054412,
+    0.594008106039837
+   ],
+   "completion_tokens": 1024,
+   "window_s": 7.509002325125039,
+   "aggregate_tok_s": 135.83695354402693,
+   "mean_stream_decode_tok_s": 34.596133833064556,
+   "draft": {
+    "drafted": 795,
+    "accepted": 472
+   }
+  }
+ ],
+ "summary": {
+  "decode.tok_s": 58.44888041803477,
+  "decode.ttft_s": 0.20718083751853555,
+  "decode.accepted_over_drafted": 0.5741852487135506,
+  "multi.1.aggregate_tok_s": 58.70341777799495,
+  "multi.1.per_stream_tok_s": 58.70341777799495,
+  "multi.2.aggregate_tok_s": 90.4674345458157,
+  "multi.2.per_stream_tok_s": 45.967715427455865,
+  "multi.4.aggregate_tok_s": 140.89782579162252,
+  "multi.4.per_stream_tok_s": 35.885892415382145,
+  "errors": 0
+ },
+ "finished": "2026-12-17T06:32:38-0600"
+}
