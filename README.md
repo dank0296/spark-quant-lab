@@ -208,16 +208,17 @@ docs/                                 model cards, post drafts, comparisons
 
 ## Credits & License
 
-**Our contribution:** the 2.66 bpw EXL3 conversion of GLM-5.3-Flash and its published weights,
-the one-box viability measurements (262k context on 121.7 GB), the ExLlamaV3 ↔ TensorFold A/B,
-the NVFP4 vs SAGE-EXL3 head-to-head, and the bench harness in this repo.
+**Our contribution:** the EXL3 2.4 bpw quantization of DeepSeek-V4.1-Flash-1214 and its published
+weights, the uniform 4 bpw MTP re-quant + splice that makes DSpark drafts load, the two-Spark
+measurements (1M context on 2× 121.7 GB), the 2.66 bpw GLM-5.3-Flash one-box conversion, the
+ExLlamaV3 ↔ TensorFold A/B, the NVFP4 vs SAGE-EXL3 head-to-head, and the bench harness in this repo.
 
 **Standing on other people's work:**
 
 | component | author | license |
 |---|---|---|
-| [TensorFold](https://github.com/ashhart/TensorFold) engine | ashhart | Apache-2.0 |
-| GB10 serving recipe + engine patches used for the TensorFold A/B | [MiaAI-Lab](https://github.com/MiaAI-Lab) ([@MiaAI_lab](https://x.com/MiaAI_lab)) | see their repo |
+| [TensorFold](https://github.com/ashhart/TensorFold) `dsv41` engine + CUDA kernels (native Zig) | [Ash Hart (ashhart)](https://github.com/ashhart) and TensorFold contributors | Apache-2.0 |
+| GB10 / 2× DGX Spark serving recipe (`start.sh`, `prepare.sh`, `scripts/config.sh`) + engine patch series `0001`–`0110` | [MiaAI-Lab](https://github.com/MiaAI-Lab) ([@MiaAI_lab](https://x.com/MiaAI_lab)) and contributors — krunkosaurus, laidick, npushkarev, Mikehutu, NiloLemos, Mauvis Ledford, Robert Wojciechowski, Alexbob0, webzone, john, SvangenStudios, yume-arasaki, eduffd | Apache-2.0 (see their repo) |
 | [ExLlamaV3](https://github.com/turboderp-org/exllamav3) | turboderp | MIT |
 | [SGLang](https://github.com/sgl-project/sglang) | LMSYS / SGLang team | Apache-2.0 |
 | GLM-5.3-Flash weights | [zai-org](https://huggingface.co/zai-org/GLM-5.3-Flash) | MIT |

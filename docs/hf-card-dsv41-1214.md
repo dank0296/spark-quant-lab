@@ -89,8 +89,9 @@ Decode ladder with the recipe's `tools/bench.py` (`--suite decode,multi --stream
 ## Credits
 
 - Base model: **DeepSeek-AI** — DeepSeek-V4.1-Flash-1214 (MIT)
-- Quantizer: **turboderp / exllamav3**
-- Serving engine: **TensorFold** and the 2× DGX Spark recipe from Mia's AI Lab (Apache-2.0)
-- Independent quantization, sizing and measurements: **Dank AI**
+- Quantizer: **turboderp / exllamav3** (MIT)
+- Serving engine: **TensorFold** (`dsv41-serve`, CUDA kernels, RoCE transport) by **Ash Hart ([ashhart](https://github.com/ashhart))** and TensorFold contributors (Apache-2.0)
+- 2× DGX Spark serving recipe + engine patch series: **Mia's AI Lab ([MiaAI-Lab](https://github.com/MiaAI-Lab))** and contributors (Apache-2.0)
+- Independent 2.4 bpw quantization, the uniform 4 bpw MTP re-quant/splice, and measurements: **Dank AI**
 
 No upstream affiliation or endorsement is implied.
