@@ -4,10 +4,15 @@ base_model: deepseek-ai/DeepSeek-V4.1-Flash-1214
 tags:
   - exl3
   - exllamav3
+  - exl3-quantization
+  - quantization
   - dgx-spark
+  - spark
   - tensorfold
   - moe
   - deepseek-v4.1
+  - deepseek-v4.1-flash
+  - 1m-context
 ---
 
 # DeepSeek-V4.1-Flash-1214 — EXL3 2.4 bpw (Dank AI)
@@ -55,6 +60,32 @@ python util/convert_mtp.py -m DeepSeek-V4.1-Flash-1214-FP8 -mb 4 -hq 0 -o mtp-4b
 ```
 
 Width check after the splice: `mtp 0/1/2 gu: k2 8..8 (ok)`, `dn: k2 8..8 (ok)` — every layer group inside a supported instance. Drafts now run (`DSpark + copies`, depth cap 5, acceptance **0.57** accepted/drafted on the bench prompts).
+
+## How to run (two DGX Sparks, GB10)
+
+The pack is designed for the TensorFold TP=2 recipe — it will not fit on one Spark.
+
+1. Download this pack to the head box:
+
+```
+hf download dank02/DeepSeek-V4.1-Flash-1214-EXL3-2.4bpw-DankAI --local-dir ~/models/DeepSeek-V4.1-Flash-1214-EXL3-2.4bpw
+```
+
+2. Grab the base model's Engram shards 47/48 (`~189 GB`, not in this repo) as described above, and the 2-Spark recipe:
+
+```
+git clone https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks.git
+```
+
+3. Point `scripts/local.sh` at this pack (`MODEL_DIR` / `WORKER_MODEL_DIR`), then:
+
+```
+./scripts/prepare.sh   # builds the engine image (patches 0001-0110), syncs weights, packs Engram, AOT assets
+./start.sh             # rank 1 on the worker, rank 0 on the head, smoke test
+python3 tools/bench.py --suite decode,multi --streams 1,2,4 --reps 2
+```
+
+Flags, timings and the conversion recipe: https://github.com/dank0296/spark-quant-lab/tree/main/recipes/deepseek-v4.1-flash-1214-2.4bpw-2x-spark
 
 ## Measured: two DGX Sparks, TensorFold TP=2
 
